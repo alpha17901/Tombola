@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3d070d">
+<title>Tombolata di Natale</title>
+<style>
+  /* =========================================================
+     SCALA: tutto in rem, cambia solo il font radice.
+     ========================================================= */
+  html{font-size:clamp(15px, min(2.6vw, 2.6vh), 21px)}
+  html.host{font-size:clamp(11px, min(1.35vw, 2vh), 26px)}
+  @media (orientation:portrait){ html.host{font-size:clamp(11px, min(2.1vw, 1.45vh), 24px)} }
+
+  :root{
+    --red-1:#6b111b; --red-2:#3d070d; --red-3:#240407;
+    --gold:#d9b048; --gold-light:#f6d987; --gold-pale:#fff2c2;
+    --cream:#fff5df; --line:rgba(217,176,72,.35); --ink:#5a0b12;
+    --ok:#bff5b5; --ko:#ffb3a8;
+    --sans:"Segoe UI","Helvetica Neue",Roboto,Arial,sans-serif;
+    --serif:"Palatino Linotype","Book Antiqua",Palatino,"URW Palladio L",Georgia,serif;
+    --gold-grad:linear-gradient(180deg,var(--gold-pale) 0%,var(--gold-light) 40%,var(--gold) 75%,#a8781f 100%);
+    --cell-gold:linear-gradient(160deg,#fff4c4,var(--gold-light) 35%,#c8922a);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{
+    margin:0;height:100vh;height:100dvh;overflow:hidden;
+    display:flex;flex-direction:column;padding:.8rem 1rem 1rem;
+    color:var(--cream);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255,215,140,.10), transparent 55%),
+      radial-gradient(ellipse at 50% 40%, var(--red-1) 0%, var(--red-2) 60%, var(--red-3) 100%);
+    background-attachment:fixed;
+  }
+  button{font-family:inherit;cursor:pointer}
+  button:disabled{cursor:default}
+  input{font-family:inherit}
+
+  /* ---------- Neve discreta ---------- */
+  #snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .flake{position:absolute;top:-2rem;left:var(--x);color:#fff;opacity:var(--o);font-size:var(--s);line-height:1;animation:fall var(--d) linear var(--delay) infinite}
+  @keyframes fall{0%{transform:translate(0,-2rem) rotate(0)}50%{transform:translate(var(--drift),52vh) rotate(180deg)}100%{transform:translate(0,105vh) rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){ #snow{display:none} }
+
+  /* ---------- Elementi comuni ---------- */
+  .frame{
+    border:2px solid var(--gold);border-radius:1rem;
+    background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,.28));
+    box-shadow:inset 0 0 0 .25rem rgba(0,0,0,.25), inset 0 0 0 calc(.25rem + 1px) rgba(217,176,72,.35), 0 .5rem 1.5rem rgba(0,0,0,.35);
+  }
+  .title{
+    margin:0;font-family:var(--serif);font-style:italic;font-weight:700;white-space:nowrap;
+    background:linear-gradient(180deg,var(--gold-pale),var(--gold-light) 45%,#b7832a);
+    -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .15rem .2rem rgba(0,0,0,.45));
+  }
+  .title .star{color:var(--gold-light);-webkit-text-fill-color:var(--gold-light);font-style:normal;font-size:.6em;vertical-align:.25em;margin:0 .35em}
+  .label{font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-light)}
+  .icon-btn{
+    position:relative;width:2.6rem;height:2.6rem;flex:none;font-size:1.25rem;line-height:1;
+    border-radius:.5rem;border:1.5px solid var(--line);background:rgba(0,0,0,.25);color:var(--cream);transition:all .2s;
+  }
+  .icon-btn:hover{border-color:var(--gold-light);background:rgba(0,0,0,.4)}
+  .icon-btn.off{opacity:.5}
+  .icon-btn.off::after{content:"";position:absolute;left:18%;right:18%;top:50%;height:2px;background:var(--gold-light);transform:rotate(-35deg)}
+  .icon-btn .badge{position:absolute;right:-.35rem;bottom:-.35rem;font-size:.55rem;font-weight:800;line-height:1;padding:.15rem .25rem;border-radius:.3rem;background:var(--gold);color:var(--ink)}
+  .btn-sec{
+    padding:.55rem .6rem;border-radius:.6rem;font-size:1rem;font-weight:700;line-height:1.15;
+    color:var(--cream);background:rgba(0,0,0,.3);border:1.5px solid var(--line);transition:all .2s;
+  }
+  .btn-sec:hover:not(:disabled){border-color:var(--gold-light);background:rgba(0,0,0,.45)}
+  .btn-sec:disabled{opacity:.4}
+  .btn-gold{background:var(--gold-grad);color:var(--ink);border-color:var(--gold-pale)}
+  .btn-gold:hover:not(:disabled){background:var(--gold-grad);filter:brightness(1.08)}
+  .btn-big{width:100%;padding:1rem .8rem;font-size:1.35rem;border-radius:.9rem}
+  .btn-draw{
+    width:100%;padding:.7rem .5rem;border-radius:.9rem;border:2px solid var(--gold-pale);
+    font-size:1.9rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:var(--gold-grad);
+    box-shadow:0 .35rem 0 #7a5413, 0 .6rem 1.2rem rgba(0,0,0,.45), 0 0 1.5rem rgba(246,217,135,.3);transition:transform .08s, box-shadow .08s, filter .2s;
+  }
+  .btn-draw:hover:not(:disabled){filter:brightness(1.07)}
+  .btn-draw:active:not(:disabled){transform:translateY(.25rem);box-shadow:0 .1rem 0 #7a5413, 0 .3rem .6rem rgba(0,0,0,.45)}
+  .btn-draw:disabled{filter:saturate(.4) brightness(.75)}
+  .btn-draw .key{display:block;font-size:.7rem;font-weight:700;letter-spacing:.2em;opacity:.7;margin-top:.15rem}
+  .row-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .field{
+    width:100%;min-width:0;padding:.6rem .8rem;border-radius:.6rem;font-size:1.1rem;font-weight:700;
+    color:var(--cream);background:rgba(0,0,0,.35);border:1.5px solid var(--line);outline:none;
+  }
+  .field:focus{border-color:var(--gold-light)}
+  .field::placeholder{color:rgba(255,245,223,.4);font-weight:400}
+  .field.huge{font-size:2.4rem;font-weight:900;text-align:center;letter-spacing:.08em;padding:.5rem}
+  .flbl{display:block;text-align:left;font-weight:700;margin:0 0 .35rem;font-size:1.05rem}
+  .view{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;gap:.8rem}
+  .link{background:none;border:0;padding:.3rem;color:var(--gold-light);text-decoration:underline;font-size:.9rem;font-weight:600}
+  .dot{display:inline-block;width:.65em;height:.65em;border-radius:50%;background:#888;vertical-align:.05em}
+  .dot.on{background:#5fd35a;box-shadow:0 0 .5em #5fd35a}
+  .dot.wait{background:#f0a23c;animation:blink 1s steps(2) infinite}
+  .dot.off{background:#d9534f}
+  @keyframes blink{50%{opacity:.3}}
+
+  /* ---------- Cartella ---------- */
+  .cgrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.25rem}
+  .cc{
+    height:2.6rem;border-radius:.35rem;display:grid;place-items:center;user-select:none;-webkit-user-select:none;
+    font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;
+  }
+  .cc.empty{background:rgba(0,0,0,.28)}
+  .cc.num{background:rgba(255,245,223,.92);color:var(--ink);border:1.5px solid rgba(217,176,72,.6)}
+  .cc.out{box-shadow:0 0 0 .18rem #fff, 0 0 .8rem rgba(255,255,255,.8);animation:pulse 1.4s ease-in-out infinite}
+  .cc.on{background:var(--cell-gold);border-color:#fff3c4;box-shadow:inset 0 0 0 .18rem var(--ink);animation:none}
+  .cc.just{animation:pop .7s ease-out}
+  .cgrid.tap .cc.num{cursor:pointer}
+  .cgrid .rowwin{outline:.2rem solid #fff;outline-offset:.05rem}
+
+  /* ---------- Menu iniziale ---------- */
+  .menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:1rem;overflow:auto}
+  .menu-box{width:min(46rem,100%);padding:2rem 1.6rem;text-align:center;background:radial-gradient(ellipse at 50% 0%, #7d1621, #3d070d)}
+  .menu-box .title{font-size:2.6rem;white-space:normal}
+  .menu-box p{margin:.6rem 0 1.6rem;opacity:.85}
+  .menu-btns{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media (max-width:560px){ .menu-btns{grid-template-columns:1fr} .menu-box .title{font-size:2rem} }
+  .menu-btn{
+    display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:1.3rem 1rem;border-radius:1rem;
+    border:2px solid var(--gold);background:rgba(0,0,0,.3);color:var(--cream);transition:all .2s;
+  }
+  .menu-btn:hover{background:rgba(0,0,0,.45);box-shadow:0 0 1.5rem rgba(246,217,135,.35)}
+  .menu-btn .ic{font-size:2.6rem}
+  .menu-btn b{font-family:var(--serif);font-style:italic;font-size:1.5rem;color:var(--gold-light)}
+  .menu-btn span{font-size:.92rem;opacity:.8;line-height:1.35}
+  .menu-foot{margin-top:1.4rem;font-family:var(--serif);font-style:italic;font-size:1rem;color:var(--gold-light);opacity:.75}
+
+  /* =========================================================
+     TABELLONE (HOST)
+     ========================================================= */
+  #hostView header{
+    flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.6rem 1.2rem;
+    padding-bottom:.6rem;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,transparent,var(--gold),transparent) 1;
+  }
+  #hostView h1{font-size:2.2rem}
+  .prizes{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3rem}
+  .prizes .lbl{font-size:.9rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-pale);margin-right:.3rem;white-space:nowrap}
+  .chip{font-size:1rem;font-weight:700;padding:.35rem .65rem;border-radius:99px;white-space:nowrap;border:2px solid var(--line);background:rgba(0,0,0,.22);color:rgba(255,245,223,.7);transition:all .25s}
+  .chip:hover{border-color:var(--gold-light)}
+  .chip.next{background:var(--gold-grad);color:var(--ink);border-color:#fff3c4;font-weight:900;font-size:1.15rem;animation:glow 2s ease-in-out infinite}
+  .chip.won{background:transparent;color:rgba(255,245,223,.35);border-color:rgba(217,176,72,.18);text-decoration:line-through;text-decoration-thickness:2px}
+  .chip.won::before{content:"✓ ";display:inline-block;color:var(--gold)}
+  @keyframes glow{0%,100%{box-shadow:0 0 .4rem rgba(246,217,135,.45)}50%{box-shadow:0 0 1.2rem rgba(246,217,135,.95)}}
+  .actions{display:flex;gap:.4rem;align-items:center}
+  .sala-btn{display:flex;align-items:center;gap:.45rem;height:2.6rem;padding:0 .8rem;border-radius:.5rem;font-size:1rem;font-weight:800;white-space:nowrap;color:var(--cream);background:rgba(0,0,0,.25);border:1.5px solid var(--line)}
+  .sala-btn b{color:var(--gold-light);letter-spacing:.08em;font-size:1.15rem}
+  .sala-btn:hover{border-color:var(--gold-light)}
+  .sala-btn .conn{display:flex;align-items:center;gap:.3rem;font-size:.78rem;font-weight:700;opacity:.9;padding-left:.45rem;border-left:1px solid var(--line)}
+  .toast{position:fixed;left:50%;bottom:1.5rem;z-index:30;transform:translate(-50%,1rem);opacity:0;pointer-events:none;
+    padding:.7rem 1.2rem;border-radius:99px;font-weight:800;font-size:1.05rem;background:#2a0509;border:2px solid var(--gold);color:var(--cream);
+    box-shadow:0 .5rem 1.5rem rgba(0,0,0,.5);transition:opacity .2s, transform .2s;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .cc.nope{animation:nope .35s}
+  @keyframes nope{25%{transform:translateX(-.2rem)}75%{transform:translateX(.2rem)}}
+
+  #hostView main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:1rem}
+  .panel{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:.7rem;padding:.9rem 1rem;min-height:0;min-width:0}
+  .current-wrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;width:100%}
+  .current{
+    width:12rem;height:12rem;flex:none;border-radius:50%;display:grid;place-items:center;
+    font-size:7rem;font-weight:900;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff;
+    text-shadow:0 0 1rem rgba(246,217,135,.6), 0 .25rem 0 rgba(0,0,0,.35);
+    background:radial-gradient(circle at 35% 30%, #9a1d29, #5e0c15 55%, #33060b);border:.35rem solid var(--gold);
+    box-shadow:0 0 0 .25rem rgba(0,0,0,.35), 0 0 0 .5rem rgba(246,217,135,.45), 0 0 2.5rem rgba(246,217,135,.35), inset 0 0 2rem rgba(0,0,0,.55);
+  }
+  .current.empty{color:rgba(255,245,223,.25);text-shadow:none}
+  .current.rolling{color:var(--gold-pale);animation:shake .12s linear infinite}
+  .current.reveal{animation:reveal .75s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes shake{0%,100%{transform:rotate(-1.5deg) scale(.97)}50%{transform:rotate(1.5deg)}}
+  @keyframes reveal{0%{transform:scale(.55);filter:brightness(2.2)}60%{transform:scale(1.08)}100%{transform:none;filter:none}}
+  .phrase{min-height:1.2em;max-width:100%;text-align:center;line-height:1.1;font-family:var(--serif);font-style:italic;font-weight:700;font-size:1.8rem;color:var(--gold-pale);text-shadow:0 .15rem .3rem rgba(0,0,0,.6)}
+  .phrase.show{animation:fadeUp .6s ease-out}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(.5rem)}to{opacity:1;transform:none}}
+
+  .history-wrap{width:100%;display:flex;flex-direction:column;gap:.35rem}
+  .history-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  .link-btn{font-size:.8rem;font-weight:700;white-space:nowrap;color:var(--gold-light);background:rgba(0,0,0,.3);border:1.5px solid var(--line);border-radius:99px;padding:.25rem .7rem}
+  .link-btn:hover{border-color:var(--gold-light);color:#fff}
+  .history{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;padding:.4rem;border-radius:.8rem;background:rgba(0,0,0,.28);border:1px solid rgba(217,176,72,.25)}
+  .hball{height:3.1rem;min-width:0;border-radius:.55rem;display:grid;place-items:center;font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--cream);background:linear-gradient(180deg,#7a1520,#4a0910);border:1.5px solid rgba(217,176,72,.55)}
+  .hball.recent{background:var(--gold-grad);color:var(--ink);border-color:#fff3c4;font-weight:900}
+  .hball.void{background:transparent;border:1.5px dashed rgba(217,176,72,.18)}
+  .counter-wrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:.35rem}
+  .counter{font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+  .counter small{font-size:.5em;color:var(--gold-light);font-weight:600;letter-spacing:.15em;text-transform:uppercase;margin-right:.5em}
+  .counter .tot{color:rgba(255,245,223,.55);font-weight:600}
+  .progress{width:100%;height:.45rem;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--line);overflow:hidden}
+  .progress>div{height:100%;width:0;background:linear-gradient(90deg,#b7832a,var(--gold-light),var(--gold-pale));transition:width .5s}
+  .controls{width:100%;display:flex;flex-direction:column;gap:.5rem}
+  .row-btns .btn-strong{font-size:1.05rem;padding:.65rem .5rem;border-color:var(--gold);color:var(--gold-pale)}
+
+  .board{display:flex;flex-direction:column;gap:.7rem;padding:.8rem;min-height:0;min-width:0}
+  .half{flex:1;min-height:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:.35rem}
+  .cell{
+    display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;border-radius:.5rem;
+    user-select:none;-webkit-user-select:none;cursor:pointer;border:1.5px solid rgba(217,176,72,.22);background:rgba(255,255,255,.035);
+    color:rgba(255,240,215,.36);font-size:2.2rem;font-weight:700;font-variant-numeric:tabular-nums;transition:background .25s,color .25s,box-shadow .25s,border-color .25s;
+  }
+  .cell:hover{border-color:rgba(246,217,135,.75);color:rgba(255,240,215,.8)}
+  .cell.drawn{background:var(--cell-gold);color:var(--ink);font-weight:900;border-color:#fff3c4;box-shadow:0 0 .55rem rgba(246,217,135,.5), inset 0 -.2rem 0 rgba(0,0,0,.18)}
+  .cell.last{outline:.22rem solid #fff;outline-offset:.08rem;position:relative;z-index:2;animation:pulse 1.6s ease-in-out infinite}
+  .cell.flicker{background:rgba(246,217,135,.4);color:#fff;border-color:var(--gold-pale)}
+  .cell.just{animation:pop .7s ease-out}
+  @keyframes pulse{0%,100%{box-shadow:0 0 .5rem rgba(255,255,255,.4)}50%{box-shadow:0 0 1.5rem rgba(255,255,255,.95)}}
+  @keyframes pop{35%{transform:scale(1.3)}}
+
+  /* Barra in basso: richieste dai telefoni + storico vincite */
+  .wins-bar{flex:none;display:flex;align-items:center;gap:.8rem;padding:.4rem .9rem;border-radius:.8rem;min-width:0}
+  .wins-bar .label{white-space:nowrap;font-size:.78rem}
+  .wins-list{flex:1;min-width:0;display:flex;gap:.45rem;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+  .win-item{flex:none;font-size:.88rem;padding:.22rem .7rem;border-radius:99px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+  .win-item b{color:var(--gold-light);margin-right:.35rem}
+  .win-item small{opacity:.65;margin-left:.35rem}
+  .win-empty{font-size:.88rem;opacity:.5}
+  .claim{flex:none;font-size:.9rem;font-weight:800;padding:.25rem .8rem;border-radius:99px;color:var(--ink);background:var(--gold-grad);border:1.5px solid #fff3c4;animation:glow 1.2s ease-in-out infinite}
+
+  @media (orientation:portrait){
+    #hostView header{grid-template-columns:minmax(0,1fr) auto}
+    #hostView .prizes{grid-column:1 / -1;grid-row:2}
+    #hostView h1{font-size:1.9rem}
+    #hostView main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+    .panel{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cur hist" "cur count" "cur ctrl";align-items:center;gap:.5rem 1.2rem;padding:.8rem 1rem}
+    .current-wrap{grid-area:cur;flex:none;width:auto}
+    .history-wrap{grid-area:hist} .counter-wrap{grid-area:count} .controls{grid-area:ctrl}
+    .current{width:9rem;height:9rem;font-size:5.2rem}
+    .phrase{font-size:1.3rem;max-width:11rem}
+    .hball{height:2.6rem;font-size:1.4rem}
+    .counter{font-size:1.6rem}
+    .btn-draw{font-size:1.5rem;padding:.55rem}
+    .btn-draw .key{display:none}
+  }
+
+  /* =========================================================
+     CARTELLE (GIOCATORE) — su telefono si scorre
+     ========================================================= */
+  #playerView{overflow-y:auto;overflow-x:hidden;padding-bottom:1rem;-webkit-overflow-scrolling:touch}
+  .p-inner{width:min(40rem,100%);margin:0 auto;display:flex;flex-direction:column;gap:.9rem}
+  .p-top{display:flex;align-items:center;gap:.5rem}
+  .p-name{flex:1;min-width:0;display:flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:99px;font-size:1.05rem;font-weight:700;color:var(--cream);background:rgba(0,0,0,.3);border:1.5px solid var(--line)}
+  .p-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .live{display:flex;align-items:center;gap:1rem;padding:.9rem 1rem}
+  .live .current{width:7.5rem;height:7.5rem;font-size:4.2rem;border-width:.28rem}
+  .live-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:.3rem}
+  .live-info .phrase{font-size:1.45rem;text-align:left}
+  .live-info .meta{font-size:1rem;opacity:.9}
+  .live-info .meta b{color:var(--gold-light)}
+  .live-prev{display:flex;gap:.3rem;flex-wrap:wrap}
+  .live-prev span{min-width:2.2rem;padding:.15rem .3rem;text-align:center;border-radius:.4rem;font-weight:800;background:rgba(0,0,0,.35);border:1px solid var(--line)}
+  .live-status{font-size:.92rem;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+  .live-off{padding:.9rem 1rem;display:flex;flex-direction:column;gap:.7rem}
+  .live-off p{margin:0;line-height:1.4}
+  .switch{display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;font-size:1.05rem;font-weight:700;cursor:pointer}
+  .switch input{width:1.6rem;height:1.6rem;accent-color:var(--gold)}
+  .p-mark{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.8rem 1rem}
+  .p-mark .field{width:6.5rem;text-align:center;font-size:1.5rem}
+  .p-mark .btn-sec{font-size:1.2rem;padding:.65rem 1.1rem}
+  .p-mark .grow{flex:1 1 100%;font-size:.9rem;opacity:.8}
+  .pcard{padding:.8rem}
+  .pcard-head{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.55rem}
+  .pcard-head b{font-family:var(--serif);font-style:italic;font-size:1.35rem;color:var(--gold-light)}
+  .pcard-head .tag{font-size:.8rem;padding:.1rem .45rem;border-radius:.4rem;background:rgba(0,0,0,.35);border:1px solid var(--line)}
+  .pcard-status{margin-left:auto;font-size:.95rem;opacity:.85}
+  .pcard-status.hot{opacity:1;color:var(--gold-light);font-weight:800}
+  .pcard-del{width:2.2rem;height:2.2rem;font-size:.95rem}
+  .p-wins{padding:.8rem 1rem;display:flex;flex-direction:column;gap:.4rem}
+  .p-wins .win-item{align-self:flex-start;white-space:normal;font-size:.95rem}
+
+  /* ---------- Finestre modali ---------- */
+  .modal{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(15,2,4,.75);backdrop-filter:blur(3px)}
+  .modal.open{display:flex}
+  .dialog{position:relative;width:min(36rem,100%);max-height:100%;overflow:auto;padding:1.6rem 1.5rem;text-align:center;background:radial-gradient(ellipse at 50% 0%, #7d1621, #3d070d)}
+  .dialog h2{margin:0 0 .8rem;font-family:var(--serif);font-style:italic;font-size:2rem;color:var(--gold-light)}
+  .dialog p{margin:0 0 1.2rem;font-size:1.05rem;line-height:1.4;opacity:.9}
+  .dialog .note{margin:1rem 0 0;font-size:.85rem;opacity:.65}
+  .dialog .btn-sec{font-size:1.1rem;padding:.75rem .6rem}
+  .dialog .field{margin-bottom:1rem}
+  .dialog .err{min-height:1.2em;margin:-.4rem 0 .8rem;color:var(--ko);font-weight:700;font-size:1rem}
+  .dialog .x{position:absolute;top:.8rem;right:.8rem}
+  .wide{width:min(80rem,100%);height:100%;display:flex;flex-direction:column;text-align:left;padding:1.2rem 1.4rem}
+  .dlg-head{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-bottom:1rem}
+  .dlg-head h2{margin:0;flex:1;white-space:nowrap}
+  .dlg-head h2 span{font-family:var(--sans);font-style:normal;font-size:.55em;color:var(--cream);opacity:.75;margin-left:.4em}
+  .seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:.7rem;overflow:hidden}
+  .seg button{font-size:.95rem;font-weight:700;padding:.45rem .8rem;border:0;background:rgba(0,0,0,.3);color:rgba(255,245,223,.75)}
+  .seg button.active{background:var(--gold-grad);color:var(--ink)}
+  .list-grid{flex:1;min-height:0;overflow:auto;padding:.3rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(4.6rem,1fr));gap:.5rem;align-content:start}
+  .ltile{position:relative;height:4rem;border-radius:.6rem;display:grid;place-items:center;font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--cell-gold);border:1.5px solid #fff3c4}
+  .ltile .ord{position:absolute;top:.2rem;left:.35rem;font-size:.7rem;font-weight:700;opacity:.6}
+  .ltile.latest{outline:.2rem solid #fff;outline-offset:.08rem}
+  .list-empty{grid-column:1/-1;text-align:center;padding:3rem 0;font-size:1.15rem;opacity:.7}
+
+  /* Collega i telefoni */
+  .sala-big{font-size:6rem;font-weight:900;letter-spacing:.12em;line-height:1;margin:.3rem 0 .8rem;color:#fff;text-shadow:0 0 1.5rem rgba(246,217,135,.7)}
+  .steps{text-align:left;margin:0 auto 1rem;max-width:30rem;font-size:1.1rem;line-height:1.5;padding-left:1.4rem}
+  .url{display:inline-block;max-width:100%;word-break:break-all;font-weight:700;color:var(--gold-light);background:rgba(0,0,0,.3);padding:.15rem .5rem;border-radius:.4rem}
+
+  /* Dai cartella */
+  .give-dialog{width:min(42rem,100%)}
+  .give-done{margin:0 0 1rem;padding:1rem;border-radius:.9rem;background:rgba(0,0,0,.3);border:2px solid var(--gold)}
+  .give-done .n{font-size:4.5rem;font-weight:900;line-height:1;color:#fff}
+  .give-done .t{font-size:1.15rem;margin-top:.3rem}
+  .give-list{max-height:13rem;overflow:auto;text-align:left;border-radius:.7rem;border:1px solid var(--line);background:rgba(0,0,0,.2)}
+  .give-row{display:flex;align-items:center;gap:.8rem;padding:.45rem .8rem;border-top:1px solid rgba(217,176,72,.15);font-size:1.05rem}
+  .give-row:first-child{border-top:0}
+  .give-row b{min-width:7.5rem;color:var(--gold-light)}
+  .give-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .give-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;margin-top:.6rem}
+
+  /* Controlla vincita */
+  .verify{width:min(46rem,100%)}
+  .v-prize{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin-bottom:1rem}
+  .v-prize button{font-size:1.1rem;font-weight:800;padding:.55rem 1rem;border-radius:99px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--cream)}
+  .v-prize button.active{background:var(--gold-grad);color:var(--ink);border-color:#fff3c4}
+  .v-prize button.taken{opacity:.45;text-decoration:line-through}
+  .v-result{margin:0 0 1rem;padding:.8rem;border-radius:.8rem;background:rgba(0,0,0,.25);border:1px solid var(--line);text-align:left}
+  .v-msg{font-weight:900;font-size:1.35rem;margin-bottom:.4rem;text-align:center}
+  .v-msg.ok{color:var(--ok)} .v-msg.ko{color:var(--ko)}
+  .v-sub{text-align:center;margin-bottom:.6rem;font-size:1rem;opacity:.9}
+  .v-sub.warn{color:var(--ko);font-weight:800;opacity:1}
+  .v-result .cc{height:2.3rem;font-size:1.1rem}
+  .v-name{display:flex;gap:.6rem;align-items:center;margin-bottom:1rem}
+  .v-name .flbl{margin:0;white-space:nowrap}
+  .v-name .field{margin:0}
+
+  /* ---------- Festeggiamenti ---------- */
+  #fx{position:fixed;inset:0;width:100%;height:100%;z-index:17;pointer-events:none}
+  .celebrate{position:fixed;inset:0;z-index:16;display:flex;align-items:center;justify-content:center;padding:1rem;pointer-events:none;visibility:hidden;opacity:0}
+  .celebrate::before{content:"";position:absolute;inset:0;background:radial-gradient(circle, rgba(246,217,135,.28), rgba(20,2,5,.55) 70%)}
+  .celebrate.show{visibility:visible;animation:celIn .55s cubic-bezier(.2,1.5,.4,1) forwards}
+  .celebrate.hide{visibility:visible;animation:celOut .6s ease-in forwards}
+  @keyframes celIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+  @keyframes celOut{from{opacity:1}to{opacity:0;transform:scale(1.08)}}
+  .cel-box{position:relative;text-align:center;padding:1.4rem 2.6rem;border-radius:1.5rem;max-width:100%;background:radial-gradient(ellipse at 50% 30%, rgba(125,22,33,.96), rgba(40,4,8,.96));border:.25rem solid var(--gold);box-shadow:0 0 0 .5rem rgba(246,217,135,.22), 0 0 6rem rgba(246,217,135,.6)}
+  .cel-sub{font-size:1.4rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-light)}
+  .cel-title{font-family:var(--serif);font-style:italic;font-weight:900;line-height:1.08;font-size:6rem;padding:0 .1em;background:linear-gradient(180deg,#fff,var(--gold-pale) 30%,var(--gold-light) 60%,#b7832a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .3rem .5rem rgba(0,0,0,.5))}
+  .cel-who{font-size:2rem;font-weight:800;color:#fff;margin-top:.2rem}
+  .cel-who small{display:block;font-size:.55em;font-weight:600;opacity:.85;margin-top:.3rem}
+  html:not(.host) .cel-box{padding:1.2rem 1.2rem}
+  html:not(.host) .cel-title{font-size:3.6rem}
+  html:not(.host) .cel-who{font-size:1.4rem}
+  .celebrate.big .cel-title{font-size:8.5rem;animation:titleGlow 1.2s ease-in-out infinite}
+  html:not(.host) .celebrate.big .cel-title{font-size:4.6rem}
+  .celebrate.big .cel-box{animation:boxGlow 1.2s ease-in-out infinite}
+  @keyframes titleGlow{50%{filter:drop-shadow(0 0 2rem rgba(255,242,194,1))}}
+  @keyframes boxGlow{50%{box-shadow:0 0 0 .8rem rgba(246,217,135,.4),0 0 10rem rgba(246,217,135,.95)}}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+
+<!-- ===================== MENU INIZIALE ===================== -->
+<div class="menu" id="menu">
+  <div class="menu-box frame">
+    <h1 class="title"><span class="star">❄</span>Tombolata di Natale<span class="star">❄</span></h1>
+    <p>Come vuoi usare questa pagina?</p>
+    <div class="menu-btns">
+      <button class="menu-btn" id="goHost">
+        <span class="ic">🎄</span><b>Tabellone</b>
+        <span>Per chi estrae i numeri, sul proiettore o sul computer.</span>
+      </button>
+      <button class="menu-btn" id="goPlayer">
+        <span class="ic">🎟️</span><b>Le mie cartelle</b>
+        <span>Per chi gioca, sul telefono.</span>
+      </button>
+    </div>
+    <div class="menu-foot">Buone Feste e buon divertimento!</div>
+  </div>
+</div>
+
+<!-- ===================== TABELLONE (HOST) ===================== -->
+<div class="view" id="hostView" hidden>
+  <header>
+    <h1 class="title"><span class="star">❄</span>Tombolata di Natale<span class="star">❄</span></h1>
+    <div class="prizes" id="prizes"><span class="lbl" id="prizeLabel">Si va per</span></div>
+    <div class="actions">
+      <button class="sala-btn" id="salaBtn" title="Come collegare i telefoni">📱 Sala <b id="salaCode">----</b><span class="conn"><span class="dot" id="hostDot"></span><span id="hostConnTxt">In connessione…</span></span></button>
+      <button class="icon-btn" id="voiceBtn" title="Voce">🗣️<span class="badge" id="voiceBadge" hidden>MP3</span></button>
+      <button class="icon-btn" id="audioBtn" title="Effetti sonori">🔊</button>
+      <button class="icon-btn" id="fsBtn" title="Schermo intero (F)">⛶</button>
+      <button class="icon-btn" id="hostMenuBtn" title="Torna al menu">🏠</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel frame">
+      <div class="current-wrap">
+        <div class="current empty" id="current">–</div>
+        <div class="phrase" id="phrase">&nbsp;</div>
+      </div>
+      <div class="history-wrap">
+        <div class="history-head">
+          <span class="label">Precedenti</span>
+          <button class="link-btn" id="allBtn" title="Tutti i numeri estratti (T)">Tutti i numeri ›</button>
+        </div>
+        <div class="history" id="history"></div>
+      </div>
+      <div class="counter-wrap">
+        <div class="counter"><small>Estratti</small><span id="count">0</span> <span class="tot">/ 90</span></div>
+        <div class="progress"><div id="progress"></div></div>
+      </div>
+      <div class="controls">
+        <button class="btn-draw" id="drawBtn">Estrai Numero<span class="key">barra spaziatrice</span></button>
+        <div class="row-btns">
+          <button class="btn-sec btn-strong" id="giveBtn">🎟️ Dai una cartella</button>
+          <button class="btn-sec btn-strong" id="verifyBtn">🏆 Controlla vincita</button>
+        </div>
+        <div class="row-btns">
+          <button class="btn-sec" id="undoBtn">↶ Annulla ultimo</button>
+          <button class="btn-sec" id="resetBtn">⟲ Nuova partita</button>
+        </div>
+      </div>
+    </section>
+    <section class="board frame">
+      <div class="half" id="half0"></div>
+      <div class="half" id="half1"></div>
+    </section>
+  </main>
+
+  <footer class="wins-bar frame">
+    <span class="label">🏅 Vincite</span>
+    <div class="wins-list" id="winsList"></div>
+  </footer>
+</div>
+
+<!-- ===================== CARTELLE (GIOCATORE) ===================== -->
+<div class="view" id="playerView" hidden>
+  <div class="p-inner">
+    <div class="p-top">
+      <button class="p-name" id="pNameBtn" title="Cambia nome">👤 <span id="pName">—</span></button>
+      <button class="icon-btn" id="pSoundBtn" title="Suoni">🔊</button>
+      <button class="icon-btn" id="pMenuBtn" title="Torna al menu">🏠</button>
+    </div>
+
+    <!-- Numero in diretta dal tabellone -->
+    <section class="live frame" id="pLive" hidden>
+      <div class="current empty" id="pCurrent">–</div>
+      <div class="live-info">
+        <div class="phrase" id="pPhrase">In attesa del primo numero…</div>
+        <div class="meta" id="pMeta"></div>
+        <div class="live-prev" id="pPrev"></div>
+        <div class="live-status"><span class="dot" id="pDot"></span><span id="pStatus"></span></div>
+      </div>
+    </section>
+    <section class="live-off frame" id="pOff" hidden>
+      <p><b>Non sei collegato al tabellone.</b> Puoi giocare lo stesso: segna i numeri qui sotto man mano che li senti.</p>
+      <button class="btn-sec btn-gold btn-big" id="pJoinBtn">📱 Collegati al tabellone</button>
+    </section>
+
+    <label class="switch frame" id="pAutoWrap" hidden><input type="checkbox" id="pAuto"> Segna da solo i numeri usciti</label>
+
+    <div class="p-mark frame" id="pMark">
+      <span class="label">Numero uscito</span>
+      <input class="field" id="pNumIn" type="number" inputmode="numeric" min="1" max="90" placeholder="1–90" aria-label="Numero uscito">
+      <button class="btn-sec btn-gold" id="pNumBtn">Segna</button>
+      <span class="grow">oppure tocca il numero sulla cartella.</span>
+    </div>
+
+    <div id="pCards" style="display:flex;flex-direction:column;gap:.9rem"></div>
+
+    <button class="btn-draw" id="pAddBtn" style="font-size:1.3rem;padding:.9rem">➕ Ho un'altra cartella</button>
+
+    <div class="p-wins frame">
+      <span class="label">🏅 Vincite della serata</span>
+      <div id="pWins"></div>
+    </div>
+
+    <button class="btn-sec" id="pClearBtn">⟲ Togli tutti i segni</button>
+  </div>
+</div>
+
+<!-- ===================== MODALI HOST ===================== -->
+<div class="modal" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="dialog frame">
+    <h2 id="resetTitle">Iniziare una nuova partita?</h2>
+    <p>Numeri estratti e vincite verranno cancellati, anche sui telefoni collegati.<br>Le cartelle date restano valide.</p>
+    <div class="row-btns">
+      <button class="btn-sec" id="cancelReset">No, continua</button>
+      <button class="btn-sec btn-gold" id="confirmReset">Sì, nuova partita</button>
+    </div>
+    <p class="note">Per sicurezza si conferma solo con un clic · Esc per chiudere</p>
+  </div>
+</div>
+
+<div class="modal" id="listModal" role="dialog" aria-modal="true" aria-labelledby="listTitle">
+  <div class="dialog frame wide">
+    <div class="dlg-head">
+      <h2 id="listTitle">Numeri estratti <span id="listCount"></span></h2>
+      <div class="seg" id="listSort">
+        <button class="active" data-sort="order">Ordine di uscita</button>
+        <button data-sort="num">Ordine numerico</button>
+      </div>
+      <button class="icon-btn" data-close title="Chiudi (Esc)">✕</button>
+    </div>
+    <div class="list-grid" id="listGrid"></div>
+  </div>
+</div>
+
+<div class="modal" id="salaModal" role="dialog" aria-modal="true" aria-labelledby="salaTitle">
+  <div class="dialog frame">
+    <button class="icon-btn x" data-close title="Chiudi">✕</button>
+    <h2 id="salaTitle">Collega i telefoni</h2>
+    <div class="label">Codice sala</div>
+    <div class="sala-big" id="salaBig">----</div>
+    <ol class="steps">
+      <li>Apri sul telefono <span class="url" id="salaUrl"></span></li>
+      <li>Tocca <b>Le mie cartelle</b> e scrivi il tuo nome</li>
+      <li>Scrivi il codice sala <b id="salaInline"></b></li>
+    </ol>
+    <p id="salaState" style="font-size:.95rem"></p>
+    <p class="note">Consiglio: stampa un QR code di questo indirizzo sui tavoli. <button class="link" id="newSala">Cambia codice sala</button></p>
+  </div>
+</div>
+
+<div class="modal" id="giveModal" role="dialog" aria-modal="true" aria-labelledby="giveTitle">
+  <div class="dialog frame give-dialog">
+    <button class="icon-btn x" data-close title="Chiudi">✕</button>
+    <h2 id="giveTitle">Dai una cartella in più</h2>
+    <div class="give-done" id="giveDone" hidden>
+      <div class="label">Fatto! Consegna questo numero</div>
+      <div class="n" id="giveDoneN"></div>
+      <div class="t" id="giveDoneT"></div>
+    </div>
+    <label class="flbl" for="giveName">A chi la dai? (facoltativo)</label>
+    <input class="field" id="giveName" maxlength="30" placeholder="Es. Nonna Maria, tavolo 4" autocomplete="off">
+    <button class="btn-sec btn-gold btn-big" id="giveGo">➕ Dai la cartella n. 1</button>
+    <div style="margin-top:1rem" class="label">Cartelle già date</div>
+    <div class="give-list" id="giveList"></div>
+    <div class="give-foot">
+      <button class="link" id="printCards">🖨 Stampa i biglietti</button>
+      <button class="link" id="clearCards">Cancella tutte le cartelle date</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="verifyModal" role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
+  <div class="dialog frame verify">
+    <button class="icon-btn x" data-close title="Chiudi">✕</button>
+    <h2 id="verifyTitle">Controlla una vincita</h2>
+    <div class="v-prize" id="vPrize"></div>
+    <label class="flbl" for="vCard">Numero della cartella</label>
+    <input class="field huge" id="vCard" type="number" inputmode="numeric" placeholder="es. 7" autocomplete="off">
+    <div class="v-result" id="vResult"></div>
+    <div class="v-name"><label class="flbl" for="vName">Vincitore</label><input class="field" id="vName" maxlength="30" placeholder="Nome (facoltativo)" autocomplete="off"></div>
+    <button class="btn-sec btn-gold btn-big" id="vConfirm" disabled>✓ Sì, ha vinto!</button>
+    <p class="note"><button class="link" id="vSkip">Segna il premio senza controllare (cartelle di carta)</button></p>
+  </div>
+</div>
+
+<!-- ===================== MODALI GIOCATORE ===================== -->
+<div class="modal" id="nameModal" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+  <div class="dialog frame">
+    <h2 id="nameTitle">Benvenuto!</h2>
+    <label class="flbl" for="nameIn">Come ti chiami?</label>
+    <input class="field" id="nameIn" maxlength="30" placeholder="Es. Maria Rossi" autocomplete="name">
+    <label class="flbl" for="salaIn">Codice sala <span style="font-weight:400;opacity:.75">(lo vedi sul tabellone)</span></label>
+    <input class="field huge" id="salaIn" type="number" inputmode="numeric" placeholder="____" autocomplete="off">
+    <div class="err" id="nameErr"></div>
+    <button class="btn-sec btn-gold btn-big" id="nameSave">Inizia a giocare</button>
+    <p class="note">Senza codice sala giochi lo stesso, segnando i numeri a mano. <button class="link" data-close id="nameCancel">Annulla</button></p>
+  </div>
+</div>
+
+<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+  <div class="dialog frame">
+    <button class="icon-btn x" data-close title="Chiudi">✕</button>
+    <h2 id="addTitle">Un'altra cartella</h2>
+    <p>Scrivi il numero della cartella che ti ha dato chi estrae i numeri.</p>
+    <input class="field huge" id="addIn" type="number" inputmode="numeric" placeholder="es. 7" autocomplete="off">
+    <div class="err" id="addErr"></div>
+    <button class="btn-sec btn-gold btn-big" id="addSave">➕ Aggiungi</button>
+  </div>
+</div>
+
+<!-- ===================== FESTEGGIAMENTI ===================== -->
+<div class="celebrate" id="celebrate" aria-live="polite">
+  <div class="cel-box">
+    <div class="cel-sub" id="celSub"></div>
+    <div class="cel-title" id="celTitle"></div>
+    <div class="cel-who" id="celWho"></div>
+  </div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================================================
+     CONFIGURAZIONE
+     Voce: file relativi alla pagina (funziona su GitHub Pages)
+       voci/1.mp3 … voci/90.mp3, voci/ambo.mp3 … voci/tombola.mp3
+     Sincronizzazione: MQTT su WebSocket, con broker pubblici gratuiti
+       (nessun account). Si usano più broker insieme: basta che ne
+       funzioni uno. I messaggi sono cifrati con il codice sala.
+         <prefisso>/<sala>/h  stato del tabellone (conservato dal broker)
+         <prefisso>/<sala>/p  dai telefoni: richieste di stato e vincite
+     ========================================================= */
+  const VOICE = {
+    folder: "voci/",
+    ext: ".mp3",
+    prizeFiles: { Ambo:"ambo", Terno:"terno", Quaterna:"quaterna", Cinquina:"cinquina", Tombola:"tombola" },
+    browserFallback: true,
+    delayAfterDraw: 700
+  };
+  const SYNC = {
+    brokers: ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"],
+    prefix: "tombolata-natale-q7k2",
+    heartbeat: 20000,          // il tabellone ripubblica lo stato ogni 20 s
+    staleAfter: 65000          // senza notizie dal tabellone da 65 s → "in attesa"
+  };
+
+  const KEY_HOST = "tombolata-natale-v1";
+  const KEY_GIVEN = "tombolata-cartelle-v2";
+  const KEY_PLAYER = "tombolata-giocatore-v2";
+  const PRIZES = ["Ambo","Terno","Quaterna","Cinquina","Tombola"];
+  const RANK = { Ambo:1, Terno:2, Quaterna:3, Cinquina:4, Tombola:5 };
+  const PRIZE_SUB = { Ambo:"Abbiamo un", Terno:"Abbiamo un", Quaterna:"Abbiamo una", Cinquina:"Abbiamo una", Tombola:"🎄 È fatta! 🎄" };
+  const FREE_MIN = 1000;          // cartelle extra: 1–999 · gratuite: 1000–9999
+  const SMORFIA = [null,
+    "L'Italia","La bambina","La gatta","Il maiale","La mano",
+    "Quella che guarda a terra","Il vaso di creta","La Madonna","La figliolanza","I fagioli",
+    "I topi","I soldati","Sant'Antonio","L'ubriaco","Il ragazzo",
+    "Il sedere","La disgrazia","Il sangue","La risata","La festa",
+    "La donna nuda","Il pazzo","Lo scemo","Le guardie","Natale",
+    "Nanninella","Il vaso da notte","Le zizze","Il padre dei bambini","Le palle del tenente",
+    "Il padrone di casa","Il capitone","Gli anni di Cristo","La testa","L'uccellino",
+    "Le nacchere","Il monaco","Le mazzate","La corda al collo","La noia",
+    "Il coltello","Il caffè","La donna al balcone","Le carceri","Il vino buono",
+    "I soldi","Il morto","Il morto che parla","Il pezzo di carne","Il pane",
+    "Il giardino","La mamma","Il vecchio","Il cappello","La musica",
+    "La caduta","Il gobbo","Il regalo","I peli","Si lamenta",
+    "Il cacciatore","Il morto ammazzato","La sposa","La giacca","Il pianto",
+    "Le due zitelle","Il polpo nella chitarra","La zuppa cotta","Sottosopra","Il palazzo",
+    "L'uomo da niente","La meraviglia","L'ospedale","La grotta","Pulcinella",
+    "La fontana","Le gambe delle donne","La bella figliola","Il ladro","La bocca",
+    "I fiori","La tavola imbandita","Il maltempo","La chiesa","Le anime del purgatorio",
+    "La bottega","I pidocchi","I caciocavalli","La vecchia","La paura"
+  ];
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const nowHM = () => new Date().toLocaleTimeString("it-IT", { hour:"2-digit", minute:"2-digit" });
+  function readJSON(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+  function writeJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function rndInt(max){
+    if(window.crypto && crypto.getRandomValues){
+      const a = new Uint32Array(1), lim = Math.floor(0x100000000 / max) * max;
+      do{ crypto.getRandomValues(a); }while(a[0] >= lim);
+      return a[0] % max;
+    }
+    return Math.floor(Math.random()*max);
+  }
+  const rndId = () => Date.now().toString(36) + rndInt(1e9).toString(36);
+  const isSala = s => /^\d{4}$/.test(String(s || ""));
+
+  /* =========================================================
+     CARTELLE: ogni cartella è un numero.
+     Stesso numero → stessa cartella su qualunque dispositivo.
+     3 righe × 9 colonne, 5 numeri per riga (15 in tutto),
+     colonna 1 = 1-9, colonna 2 = 10-19 … colonna 9 = 80-90,
+     da 1 a 3 numeri per colonna, in ordine crescente dall'alto.
+     ========================================================= */
+  function hashStr(s){ let h = 2166136261; for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const cardCache = {};
+  function makeCard(num){
+    if(cardCache[num]) return cardCache[num];
+    const r = mulberry32(hashStr("cartella|" + num)), ri = n => Math.floor(r()*n);
+    const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j = ri(i+1); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+    for(let attempt=0; attempt<100; attempt++){
+      const counts = Array(9).fill(1);
+      let extra = 6;
+      while(extra > 0){ const c = ri(9); if(counts[c] < 3){ counts[c]++; extra--; } }
+      const occ = [0,1,2].map(() => Array(9).fill(false)), cap = [5,5,5];
+      const cols = shuffle([...Array(9).keys()]).sort((a,b) => counts[b] - counts[a]);
+      let ok = true;
+      for(const c of cols){
+        const avail = shuffle([0,1,2].filter(i => cap[i] > 0)).sort((a,b) => cap[b] - cap[a]);
+        if(avail.length < counts[c]){ ok = false; break; }
+        avail.slice(0, counts[c]).forEach(i => { occ[i][c] = true; cap[i]--; });
+      }
+      if(!ok || cap.some(x => x !== 0)) continue;
+      const card = [0,1,2].map(() => Array(9).fill(null));
+      for(let c=0;c<9;c++){
+        const lo = c === 0 ? 1 : c*10, hi = c === 8 ? 90 : c*10 + 9, pool = [];
+        for(let n=lo;n<=hi;n++) pool.push(n);
+        const pick = shuffle(pool).slice(0, counts[c]).sort((a,b) => a-b);
+        let k = 0;
+        for(let i=0;i<3;i++) if(occ[i][c]) card[i][c] = pick[k++];
+      }
+      return (cardCache[num] = card);
+    }
+    throw new Error("cartella non generata");
+  }
+  const validCardNum = n => Number.isInteger(n) && n >= 1 && n <= 9999;
+  const isFreeNum = n => n >= FREE_MIN;
+  function evalCard(card, set){
+    let best = 0, row = -1, total = 0;
+    card.forEach((r,i) => {
+      const n = r.filter(x => x != null && set.has(x)).length;
+      total += n;
+      if(n > best){ best = n; row = i; }
+    });
+    return { best, row, total };
+  }
+  function levelOf(ev){
+    if(ev.total >= 15) return "Tombola";
+    return ev.best >= 5 ? "Cinquina" : ev.best === 4 ? "Quaterna" : ev.best === 3 ? "Terno" : ev.best === 2 ? "Ambo" : null;
+  }
+  function cardGrid(card, opts){
+    opts = opts || {};
+    const g = document.createElement("div");
+    g.className = "cgrid" + (opts.onTap ? " tap" : "");
+    card.forEach((r,i) => r.forEach(n => {
+      const c = document.createElement("div");
+      if(n == null) c.className = "cc empty";
+      else{
+        const on = opts.on && opts.on.has(n);
+        c.className = "cc num" + (on ? " on" : "") + (!on && opts.out && opts.out.has(n) ? " out" : "") +
+          (opts.winRow === i ? " rowwin" : "") + (opts.just === n ? " just" : "");
+        c.textContent = n;
+        if(opts.onTap) c.addEventListener("click", () => opts.onTap(n, c));
+      }
+      g.appendChild(c);
+    }));
+    return g;
+  }
+
+  /* =========================================================
+     STATO
+     ========================================================= */
+  let role = null;
+  const state = { drawn: [], prizes: [], wins: [], muted: false, voice: true, sala: "", g: "" };
+  let given = [];          // cartelle extra date: [{n, name}]
+  const pstate = { name: "", sala: "", free: 0, extras: [], marked: [], auto: true, announced: {}, sound: true, g: "", live: null };
+  let live = null;         // ultimo stato ricevuto dal tabellone (telefono)
+  let rolling = false;
+
+  function loadAll(){
+    const s = readJSON(KEY_HOST);
+    if(s && Array.isArray(s.drawn)){
+      const seen = new Set();
+      state.drawn = s.drawn.filter(n => Number.isInteger(n) && n>=1 && n<=90 && !seen.has(n) && seen.add(n));
+      state.prizes = Array.isArray(s.prizes) ? s.prizes.filter(p => PRIZES.includes(p)) : [];
+      state.wins = Array.isArray(s.wins) ? s.wins.filter(w => w && PRIZES.includes(w.prize)) : [];
+      state.muted = !!s.muted; state.voice = s.voice !== false;
+      state.sala = isSala(s.sala) ? s.sala : ""; state.g = s.g || "";
+    }
+    if(!state.sala) state.sala = String(1000 + rndInt(9000));
+    if(!state.g) state.g = rndId();
+    const gv = readJSON(KEY_GIVEN);
+    if(Array.isArray(gv)) given = gv.filter(x => x && Number.isInteger(x.n) && x.n >= 1 && x.n < FREE_MIN);
+    const p = readJSON(KEY_PLAYER);
+    if(p){
+      pstate.name = typeof p.name === "string" ? p.name : "";
+      pstate.sala = isSala(p.sala) ? p.sala : "";
+      pstate.free = Number.isInteger(p.free) && isFreeNum(p.free) && p.free <= 9999 ? p.free : 0;
+      pstate.extras = Array.isArray(p.extras) ? p.extras.filter(n => Number.isInteger(n) && n >= 1 && n < FREE_MIN) : [];
+      pstate.marked = Array.isArray(p.marked) ? p.marked.filter(n => Number.isInteger(n) && n>=1 && n<=90) : [];
+      pstate.auto = p.auto !== false;
+      pstate.announced = p.announced && typeof p.announced === "object" ? p.announced : {};
+      pstate.sound = p.sound !== false;
+      pstate.g = p.g || "";
+      pstate.live = p.live && p.live.s && Array.isArray(p.live.s.d) ? p.live : null;
+    }
+    if(!pstate.free) pstate.free = FREE_MIN + rndInt(9000);
+  }
+  const saveHost = () => { writeJSON(KEY_HOST, state); pushState(); };
+  const saveGiven = () => { writeJSON(KEY_GIVEN, given); pushState(); };
+  const savePlayer = () => writeJSON(KEY_PLAYER, pstate);
+  const soundOn = () => role === "player" ? pstate.sound : !state.muted;
+  const voiceOn = () => role === "player" ? pstate.sound : state.voice;
+
+  /*SYNC-START*/
+  /* =========================================================
+     SINCRONIZZAZIONE: mini client MQTT 3.1.1 su WebSocket
+     - si collega a tutti i broker, si riconnette da solo (1 s → 15 s)
+     - PINGREQ ogni 20 s, se il broker tace per 50 s si riapre
+     - wake(): da chiamare quando la pagina torna visibile (iPhone)
+     ========================================================= */
+  function createRelay(o){
+    const te = new TextEncoder(), td = new TextDecoder();
+    const str = s => { const b = te.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+    function packet(type, body){
+      const len = []; let n = body.length;
+      do{ let d = n % 128; n = Math.floor(n / 128); if(n > 0) d |= 128; len.push(d); }while(n > 0);
+      const out = new Uint8Array(1 + len.length + body.length);
+      out[0] = type; out.set(len, 1); out.set(body, 1 + len.length);
+      return out;
+    }
+    const conns = o.urls.map(url => ({ url, ws:null, ok:false, buf:new Uint8Array(0), ping:null, retry:null, delay:1000, lastRx:0 }));
+    let stopped = false;
+    function status(){
+      const up = conns.filter(c => c.ok).length;
+      // dopo una caduta resta "off" finché non si ricollega davvero (niente lampeggio)
+      o.onStatus(up ? "on" : conns.some(c => c.ws && !c.failed) ? "wait" : "off", up, conns.length);
+    }
+    function schedule(c){
+      if(stopped) return;
+      clearTimeout(c.retry);
+      c.retry = setTimeout(() => open(c), c.delay);
+      c.delay = Math.min(c.delay * 2, 15000);
+    }
+    function drop(c){
+      clearInterval(c.ping);
+      const ws = c.ws; c.ws = null; c.ok = false;
+      if(ws){ ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try{ ws.close(); }catch(e){} }
+    }
+    function open(c){
+      if(stopped || c.ws) return;
+      clearTimeout(c.retry);
+      let ws;
+      try{ ws = new WebSocket(c.url, "mqtt"); }catch(e){ schedule(c); status(); return; }
+      ws.binaryType = "arraybuffer";
+      c.ws = ws; c.ok = false; c.buf = new Uint8Array(0); c.lastRx = Date.now();
+      const id = "tmb" + Math.random().toString(36).slice(2, 14);
+      ws.onopen = () => ws.send(packet(0x10, [0,4,77,81,84,84, 4, 2, 0,60, ...str(id)]));   // CONNECT, keepalive 60 s
+      ws.onmessage = e => {
+        c.lastRx = Date.now();
+        const d = new Uint8Array(e.data), nb = new Uint8Array(c.buf.length + d.length);
+        nb.set(c.buf); nb.set(d, c.buf.length); c.buf = nb;
+        parse(c);
+      };
+      ws.onclose = ws.onerror = () => { if(c.ws !== ws) return; drop(c); c.failed = true; status(); schedule(c); };
+      status();
+    }
+    function parse(c){
+      for(;;){
+        const b = c.buf;
+        if(b.length < 2) return;
+        let mul = 1, len = 0, i = 1, byte;
+        do{ if(i >= b.length) return; byte = b[i++]; len += (byte & 127) * mul; mul *= 128; }while(byte & 128);
+        if(b.length < i + len) return;
+        const type = b[0] >> 4, flags = b[0] & 15, body = b.slice(i, i + len);
+        c.buf = b.slice(i + len);
+        if(type === 2){                                            // CONNACK
+          if(body[1] !== 0){ drop(c); status(); schedule(c); return; }
+          c.ok = true; c.failed = false; c.delay = 1000;
+          const sub = [0,1]; o.topics.forEach(t => sub.push(...str(t), 0));
+          if(o.topics.length) c.ws.send(packet(0x82, sub));
+          c.ping = setInterval(() => {
+            if(!c.ws) return;
+            if(Date.now() - c.lastRx > 50000){ drop(c); c.failed = true; status(); schedule(c); return; }
+            try{ c.ws.send(new Uint8Array([0xC0, 0])); }catch(e){}
+          }, 20000);
+          status();
+          if(o.onConnect) o.onConnect();
+        }else if(type === 3){                                      // PUBLISH ricevuto
+          const tl = (body[0] << 8) | body[1];
+          let p = 2 + tl; if((flags >> 1) & 3) p += 2;
+          o.onMessage(td.decode(body.subarray(2, 2 + tl)), body.slice(p), !!(flags & 1));
+        }
+      }
+    }
+    conns.forEach(open);
+    return {
+      publish(topic, bytes, retain){
+        const t = str(topic), body = new Uint8Array(t.length + bytes.length);
+        body.set(t); body.set(bytes, t.length);
+        const pk = packet(0x30 | (retain ? 1 : 0), body);
+        let sent = 0;
+        conns.forEach(c => { if(c.ok){ try{ c.ws.send(pk); sent++; }catch(e){} } });
+        return sent;
+      },
+      wake(){
+        conns.forEach(c => {
+          if(c.ws && Date.now() - c.lastRx > 25000){ drop(c); }    // probabilmente morta mentre lo schermo era spento
+          if(!c.ws){ c.delay = 1000; open(c); }
+        });
+        status();
+      },
+      stop(){ stopped = true; conns.forEach(c => { clearTimeout(c.retry); drop(c); }); }
+    };
+  }
+  // Cifratura AES-GCM con chiave ricavata dal codice sala: sul broker pubblico
+  // nessuno legge nomi e numeri senza conoscere la sala.
+  const te8 = s => new TextEncoder().encode(s);
+  function salaKey(sala){
+    return crypto.subtle.importKey("raw", te8("tombolata-natale|" + sala), "PBKDF2", false, ["deriveKey"])
+      .then(base => crypto.subtle.deriveKey({ name:"PBKDF2", salt:te8(SYNC.prefix), iterations:60000, hash:"SHA-256" },
+        base, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"]));
+  }
+  async function sealMsg(key, obj){
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name:"AES-GCM", iv }, key, te8(JSON.stringify(obj))));
+    const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+    return out;
+  }
+  async function openMsg(key, bytes){
+    const pt = await crypto.subtle.decrypt({ name:"AES-GCM", iv:bytes.slice(0, 12) }, key, bytes.slice(12));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  // Canale di una sala. listenKinds: ["h"] per il telefono, ["p"] per il tabellone.
+  // onMsg(kind, oggetto, retained) · onStatus(stato, brokerAttivi, brokerTotali) · onConnect()
+  function joinSala(sala, listenKinds, onMsg, onStatus, onConnect){
+    if(!(window.crypto && crypto.subtle && window.WebSocket)){
+      onStatus("off", 0, 0);
+      return { send(){ return Promise.resolve(0); }, wake(){}, stop(){} };
+    }
+    const keyP = salaKey(sala), topic = k => SYNC.prefix + "/" + sala + "/" + k;
+    let urls = SYNC.brokers;
+    try{ const t = localStorage.getItem("tombolata-relay"); if(t) urls = [t]; }catch(e){}   // solo per i test
+    const relay = createRelay({
+      urls, topics: listenKinds.map(topic), onStatus, onConnect,
+      onMessage(t, bytes, retained){
+        keyP.then(k => openMsg(k, bytes)).then(obj => onMsg(t.split("/").pop(), obj, retained)).catch(() => {});
+      }
+    });
+    return {
+      send(kind, obj, retain){ return keyP.then(k => sealMsg(k, obj)).then(b => relay.publish(topic(kind), b, retain)).catch(() => 0); },
+      wake(){ relay.wake(); },
+      stop(){ relay.stop(); }
+    };
+  }
+  /*SYNC-END*/
+
+  /* =========================================================
+     EFFETTI SONORI (Web Audio API)
+     ========================================================= */
+  let ctx = null, out = null, noiseBuf = null;
+  function audio(){
+    if(!soundOn()) return null;
+    if(!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      ctx = new AC();
+      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
+      out = ctx.createGain(); out.gain.value = 0.7; out.connect(comp).connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const ch = noiseBuf.getChannelData(0); for(let i=0;i<ch.length;i++) ch[i] = Math.random()*2-1;
+    }
+    if(ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+  function tone(a, t, freq, dur, type, vol, dest){
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+0.006); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g).connect(dest || out); o.start(t); o.stop(t+dur+0.05);
+  }
+  function noise(a, t, dur, freq, vol){
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = noiseBuf; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 1.2;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+0.001); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    s.connect(f).connect(g).connect(out); s.start(t); s.stop(t+dur+0.05);
+  }
+  function bell(a, t, f, vol, dur){ tone(a,t,f,dur,"sine",vol); tone(a,t,f*2,dur*.5,"sine",vol*.25); tone(a,t,f*3.01,dur*.25,"sine",vol*.12); }
+  function sleigh(a, t, vol){ for(let i=0;i<3;i++) tone(a, t + i*0.012 + Math.random()*0.01, 4200 + Math.random()*2600, 0.09, "sine", vol); }
+  function tick(progress){
+    const a = audio(); if(!a) return;
+    const t = a.currentTime;
+    noise(a, t, 0.025, 3200, 0.22); tone(a, t, 1900 - progress*500, 0.03, "triangle", 0.14); tone(a, t, 380, 0.04, "sine", 0.08);
+  }
+  function fanfare(){
+    const a = audio(); if(!a) return;
+    const t = a.currentTime + 0.02, lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3200; lp.connect(out);
+    bell(a, t, 1567.98, 0.12, 0.6);
+    [523.25,659.25,783.99,1046.5,1318.51,1567.98].forEach((f,i) => { tone(a,t+0.08+i*0.055,f,0.14,"square",0.035,lp); tone(a,t+0.08+i*0.055,f,0.2,"triangle",0.08); });
+    const tc = t + 0.41;
+    [1046.5,1318.51,1567.98,2093].forEach((f,i) => { tone(a,tc,f,0.9,"square",0.022,lp); bell(a,tc+i*0.02,f,0.06,1.3); });
+    for(let i=0;i<6;i++) sleigh(a, tc + i*0.08, 0.012);
+  }
+  function chime(soft){
+    const a = audio(); if(!a) return;
+    const t = a.currentTime + 0.02;
+    (soft ? [1318.5,1568] : [1046.5,1318.5,1568,2093]).forEach((f,i) => bell(a, t + i*0.09, f, soft ? 0.12 : 0.2, 1.4));
+  }
+  function prizeSound(big){
+    fanfare();
+    if(big){ setTimeout(fanfare, 650); setTimeout(() => chime(false), 1300); setTimeout(() => chime(false), 1750); }
+    else setTimeout(() => chime(false), 550);
+  }
+
+  /* =========================================================
+     VOCE: mp3 registrati, poi voce del browser
+     ========================================================= */
+  const clips = {}, probed = new Set();
+  let currentClip = null, voiceTimer = null, itVoice = null;
+  const hasTTS = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  function probeClip(key, file){
+    if(probed.has(key)) return;
+    probed.add(key);
+    const a = new Audio();
+    a.preload = "auto";
+    a.addEventListener("loadedmetadata", () => { clips[key] = a; if(role === "host") updateVoiceUI(); }, { once:true });
+    a.src = VOICE.folder + file + VOICE.ext;
+  }
+  function probeClips(numbers){
+    PRIZES.forEach(p => probeClip(p, VOICE.prizeFiles[p]));
+    if(numbers) for(let n=1;n<=90;n++) probeClip(n, n);
+  }
+  function pickTTSVoice(){
+    if(!hasTTS) return;
+    const v = speechSynthesis.getVoices().filter(x => /^it([-_]|$)/i.test(x.lang));
+    itVoice = v.find(x => /natural|online|google/i.test(x.name)) || v.find(x => x.localService) || v[0] || null;
+  }
+  function stopVoice(){
+    clearTimeout(voiceTimer);
+    if(currentClip){ currentClip.pause(); currentClip.currentTime = 0; currentClip = null; }
+    if(hasTTS) speechSynthesis.cancel();
+  }
+  function ttsSay(text){
+    if(!hasTTS || !VOICE.browserFallback) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "it-IT"; if(itVoice) u.voice = itVoice; u.rate = 0.95;
+    speechSynthesis.speak(u);
+  }
+  function say(key, fallback, delay){
+    stopVoice();
+    if(!voiceOn()) return;
+    voiceTimer = setTimeout(() => {
+      const clip = clips[key];
+      if(clip){ currentClip = clip; clip.currentTime = 0; clip.play().catch(() => { currentClip = null; ttsSay(fallback); }); }
+      else ttsSay(fallback);
+    }, Math.max(60, delay || 0));
+  }
+  const sayNumber = (n, d) => say(n, n + "! " + SMORFIA[n] + ".", d);
+  const sayPrize = (p, d) => say(p, p === "Tombola" ? "Tombola! Complimenti!" : PRIZE_SUB[p] + " " + p.toLowerCase() + "!", d);
+  function updateVoiceUI(){
+    const b = $("#voiceBtn"), nums = Object.keys(clips).filter(k => /^\d+$/.test(k)).length;
+    b.classList.toggle("off", !state.voice);
+    $("#voiceBadge").hidden = Object.keys(clips).length === 0;
+    b.title = (state.voice ? "Voce attiva (clic per spegnere)" : "Voce spenta (clic per accendere)") +
+      "\nFile registrati trovati: " + nums + "/90 numeri" + (nums < 90 ? " — per gli altri voce del browser" : "");
+  }
+
+  /* =========================================================
+     CORIANDOLI E BANNER DI VINCITA
+     ========================================================= */
+  const fx = $("#fx"), fctx = fx.getContext("2d");
+  const FX_COLORS = ["#fff2c2","#f6d987","#d9b048","#b7832a","#ffffff","#e0b54a","#c8102e"];
+  const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let parts = [], fxRunning = false, rainTimer = null;
+  function resizeFx(){ const dpr = Math.min(2, window.devicePixelRatio || 1); fx.width = Math.round(innerWidth*dpr); fx.height = Math.round(innerHeight*dpr); fctx.setTransform(dpr,0,0,dpr,0,0); }
+  function addPart(x, y, vx, vy){
+    const r = Math.random();
+    parts.push({ x, y, vx, vy, g:.18 + Math.random()*.12, size:4 + Math.random()*8, rot:Math.random()*6.3, vr:(Math.random()-.5)*.3,
+      color:FX_COLORS[Math.floor(Math.random()*FX_COLORS.length)], shape: r < .5 ? "rect" : r < .8 ? "star" : "dot", life:0, max:110 + Math.random()*90 });
+  }
+  function burst(x, y, count, angle, spread){
+    const power = Math.min(innerWidth, innerHeight) / 55;
+    for(let i=0;i<count;i++){
+      const a = angle == null ? Math.random()*Math.PI*2 : angle + (Math.random()-.5)*spread, sp = power*(.35 + Math.random()*.9);
+      addPart(x, y, Math.cos(a)*sp, Math.sin(a)*sp - (angle == null ? power*.35 : 0));
+    }
+    startFx();
+  }
+  function goldRain(ms){
+    clearInterval(rainTimer);
+    const end = performance.now() + ms;
+    rainTimer = setInterval(() => {
+      if(performance.now() > end) return clearInterval(rainTimer);
+      for(let i=0;i<5;i++) addPart(Math.random()*innerWidth, -10, (Math.random()-.5)*2, 1 + Math.random()*3);
+      startFx();
+    }, 90);
+  }
+  function startFx(){ if(!fxRunning){ fxRunning = true; requestAnimationFrame(loopFx); } }
+  function loopFx(){
+    fctx.clearRect(0,0,innerWidth,innerHeight);
+    parts = parts.filter(p => p.life < p.max && p.y < innerHeight + 40);
+    for(const p of parts){
+      p.vx *= .985; p.vy = p.vy*.985 + p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+      fctx.save(); fctx.globalAlpha = 1 - p.life/p.max; fctx.translate(p.x, p.y); fctx.rotate(p.rot); fctx.fillStyle = p.color;
+      if(p.shape === "rect") fctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+      else if(p.shape === "star"){ fctx.beginPath(); for(let i=0;i<10;i++){ const r = i%2 ? p.size*.3 : p.size*.7, a = i*Math.PI/5 - Math.PI/2; fctx.lineTo(Math.cos(a)*r, Math.sin(a)*r); } fctx.fill(); }
+      else { fctx.beginPath(); fctx.arc(0,0,p.size/3,0,Math.PI*2); fctx.fill(); }
+      fctx.restore();
+    }
+    if(parts.length) requestAnimationFrame(loopFx); else { fxRunning = false; fctx.clearRect(0,0,innerWidth,innerHeight); }
+  }
+  let celTimer = null, celHideTimer = null;
+  // who: { name, card, note } · opts.quiet: niente voce né fanfara
+  function celebrate(prize, who, opts){
+    opts = opts || {};
+    const big = prize === "Tombola", el = $("#celebrate");
+    $("#celSub").textContent = PRIZE_SUB[prize];
+    $("#celTitle").textContent = prize + "!";
+    const sub = who ? [who.card, who.note].filter(Boolean).join(" · ") : "";
+    $("#celWho").innerHTML = who && (who.name || sub) ? esc(who.name || "") + (sub ? "<small>" + esc(sub) + "</small>" : "") : "";
+    el.classList.toggle("big", big);
+    clearTimeout(celTimer); clearTimeout(celHideTimer);
+    el.classList.remove("show","hide"); void el.offsetWidth; el.classList.add("show");
+    celTimer = setTimeout(() => { el.classList.replace("show","hide"); celHideTimer = setTimeout(() => el.classList.remove("hide"), 650); }, opts.ms || (big ? 6000 : 3500));
+    const k = reduceMotion ? .3 : opts.quiet ? .5 : 1, cx = innerWidth/2, cy = innerHeight*.45;
+    burst(cx, cy, Math.round((big ? 220 : 110)*k));
+    if(big){
+      setTimeout(() => burst(innerWidth*.05, innerHeight, Math.round(120*k), -Math.PI/3, .6), 450);
+      setTimeout(() => burst(innerWidth*.95, innerHeight, Math.round(120*k), -Math.PI*2/3, .6), 650);
+      if(!reduceMotion && !opts.quiet) goldRain(3800);
+    }
+    if(opts.quiet) chime(true);
+    else { prizeSound(big); sayPrize(prize, 450); }
+  }
+
+  /* =========================================================
+     MODALI
+     ========================================================= */
+  const anyModal = () => document.querySelector(".modal.open");
+  function openModal(el, focusEl){ el.classList.add("open"); if(focusEl) setTimeout(() => focusEl.focus(), 30); }
+  function closeModal(el){
+    if(el === nameModal && !pstate.name) return;          // il nome serve per giocare
+    el.classList.remove("open");
+    if(el.contains(document.activeElement)) document.activeElement.blur();
+    if(el === verifyModal) setTimeout(nextClaim, 400);
+  }
+  document.querySelectorAll(".modal").forEach(m => {
+    m.addEventListener("click", e => { if(e.target === m) closeModal(m); });
+    m.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(m)));
+  });
+
+  /* =========================================================
+     MENU E RUOLI
+     ========================================================= */
+  const menu = $("#menu"), hostView = $("#hostView"), playerView = $("#playerView");
+  let hostReady = false;
+  function setRole(r){
+    role = r;
+    stopVoice();
+    document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open"));
+    document.documentElement.classList.toggle("host", r === "host");
+    menu.hidden = true;
+    hostView.hidden = r !== "host";
+    playerView.hidden = r !== "player";
+    if(r === "host"){
+      history.replaceState(null, "", "#tabellone");
+      if(!hostReady){ hostReady = true; buildBoard(); buildPrizes(); }
+      probeClips(true); renderHost(); startHostSync();
+    }else{
+      history.replaceState(null, "", "#giocatore" + (pstate.sala ? "-" + pstate.sala : ""));
+      probeClips(false); startPlayerSync(); renderPlayer();
+      if(!pstate.name) openNameModal();
+    }
+  }
+  function showMenu(){
+    role = null; stopVoice(); stopHostSync(); stopPlayerSync();
+    document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open"));
+    document.documentElement.classList.remove("host");
+    hostView.hidden = playerView.hidden = true;
+    menu.hidden = false;
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  $("#goHost").addEventListener("click", () => setRole("host"));
+  $("#goPlayer").addEventListener("click", () => setRole("player"));
+  $("#hostMenuBtn").addEventListener("click", showMenu);
+  $("#pMenuBtn").addEventListener("click", showMenu);
+
+  /* =========================================================
+     TABELLONE (HOST)
+     ========================================================= */
+  const cells = {};
+  function buildBoard(){
+    for(let r=0;r<10;r++){
+      const half = $(r < 5 ? "#half0" : "#half1");
+      for(let c=0;c<9;c++){
+        const n = c*10 + r + 1, el = document.createElement("div");
+        el.className = "cell"; el.textContent = n; el.title = n + " – " + SMORFIA[n];
+        el.addEventListener("click", () => toggleNumber(n));
+        half.appendChild(el); cells[n] = el;
+      }
+    }
+  }
+  function buildPrizes(){
+    PRIZES.forEach(p => {
+      const b = document.createElement("button");
+      b.className = "chip"; b.textContent = p; b.dataset.prize = p;
+      b.addEventListener("click", () => {
+        if(state.prizes.includes(p)){
+          if(!confirm("Riaprire " + p.toLowerCase() + "? La vincita verrà tolta dall'elenco.")) return;
+          state.prizes = state.prizes.filter(x => x !== p);
+          state.wins = state.wins.filter(w => w.prize !== p);
+          saveHost(); renderHost();
+        }else openVerify({ prize:p });
+      });
+      $("#prizes").appendChild(b);
+    });
+  }
+  const nextPrize = () => PRIZES.find(p => !state.prizes.includes(p));
+  function renderPrizes(){
+    const next = nextPrize();
+    document.querySelectorAll(".chip").forEach(b => {
+      const won = state.prizes.includes(b.dataset.prize);
+      b.classList.toggle("won", won); b.classList.toggle("next", b.dataset.prize === next);
+      b.title = won ? "Vinto — clic per riaprire" : "Clic per controllare la vincita";
+    });
+    $("#prizeLabel").textContent = next ? "Si va per" : "Buone Feste! 🎄";
+  }
+  function renderWins(){
+    const box = $("#winsList");
+    const cl = claims.map((c,i) => '<button class="claim" data-claim="' + i + '">📣 ' + esc(c.n || "Qualcuno") + ' dice ' + esc(c.p.toUpperCase()) + ' · cartella ' + c.c + ' ›</button>').join("");
+    const wins = state.wins.slice().reverse().map(w =>
+      '<span class="win-item"><b>' + esc(w.prize) + '</b>' + esc(w.name || "—") +
+      '<small>' + esc([w.card ? "cartella " + w.card : "", w.time].filter(Boolean).join(" · ")) + '</small></span>').join("");
+    box.innerHTML = cl + (wins || (cl ? "" : '<span class="win-empty">Ancora nessuna vincita: si va per l\'ambo!</span>'));
+  }
+  $("#winsList").addEventListener("click", e => {
+    const b = e.target.closest("[data-claim]");
+    if(b){ const c = claims.splice(+b.dataset.claim, 1)[0]; renderWins(); openVerify({ prize:c.p, card:c.c, name:c.n, fromPhone:true }); }
+  });
+  let listSort = "order";
+  function renderList(){
+    const d = state.drawn, grid = $("#listGrid");
+    $("#listCount").textContent = "(" + d.length + " / 90)";
+    document.querySelectorAll("#listSort button").forEach(b => b.classList.toggle("active", b.dataset.sort === listSort));
+    if(!d.length){ grid.innerHTML = '<div class="list-empty">Nessun numero estratto per ora.</div>'; return; }
+    const items = d.map((n,i) => ({ n, ord:i+1 }));
+    if(listSort === "num") items.sort((a,b) => a.n - b.n);
+    const last = d[d.length-1];
+    grid.innerHTML = items.map(({n,ord}) => '<div class="ltile' + (n === last ? " latest" : "") + '" title="' + esc(n + " – " + SMORFIA[n]) + '"><span class="ord">' + ord + 'º</span>' + n + '</div>').join("");
+  }
+  function renderHost(){
+    if(!hostReady) return;
+    const d = state.drawn, set = new Set(d), last = d[d.length-1];
+    for(let n=1;n<=90;n++){ cells[n].classList.toggle("drawn", set.has(n)); cells[n].classList.toggle("last", n === last); }
+    if(!rolling){
+      $("#current").textContent = last != null ? last : "–";
+      $("#current").classList.toggle("empty", last == null);
+      $("#phrase").textContent = last != null ? SMORFIA[last] : " ";
+    }
+    const prev = d.slice(-6,-1).reverse();
+    $("#history").innerHTML = [0,1,2,3,4].map(i => prev[i] != null
+      ? '<div class="hball' + (i === 0 ? " recent" : "") + '" title="' + esc(prev[i] + " – " + SMORFIA[prev[i]]) + '">' + prev[i] + '</div>'
+      : '<div class="hball void"></div>').join("");
+    $("#count").textContent = d.length;
+    $("#progress").style.width = (d.length/90*100) + "%";
+    const btn = $("#drawBtn");
+    btn.disabled = rolling || d.length >= 90;
+    btn.firstChild.nodeValue = d.length >= 90 ? "Tabellone completo" : rolling ? "Estrazione…" : "Estrai Numero";
+    $("#undoBtn").disabled = rolling || !d.length;
+    $("#resetBtn").disabled = rolling;
+    $("#audioBtn").textContent = state.muted ? "🔇" : "🔊";
+    $("#salaCode").textContent = state.sala;
+    updateVoiceUI(); renderPrizes(); renderWins();
+    if(listModal.classList.contains("open")) renderList();
+  }
+  function revealEffects(n){
+    for(const el of [$("#current"), $("#phrase")]){ el.classList.remove("reveal","show"); void el.offsetWidth; }
+    $("#current").classList.add("reveal"); $("#phrase").classList.add("show");
+    const c = cells[n]; c.classList.remove("just"); void c.offsetWidth; c.classList.add("just");
+    setTimeout(() => c.classList.remove("just"), 800);
+  }
+  function toggleNumber(n){
+    if(rolling || anyModal()) return;
+    const i = state.drawn.indexOf(n);
+    if(i >= 0){ state.drawn.splice(i,1); stopVoice(); }
+    else { state.drawn.push(n); chime(true); sayNumber(n, 300); }
+    saveHost(); renderHost();
+    if(i < 0) revealEffects(n);
+  }
+  function draw(){
+    if(rolling || anyModal()) return;
+    const rem = []; const d = new Set(state.drawn);
+    for(let n=1;n<=90;n++) if(!d.has(n)) rem.push(n);
+    if(!rem.length) return;
+    audio(); stopVoice();
+    rolling = true; renderHost();
+    const final = rem[rndInt(rem.length)], cur = $("#current");
+    cur.classList.remove("reveal","empty"); cur.classList.add("rolling");
+    $("#phrase").textContent = " ";
+    const DURATION = 1600, start = performance.now();
+    let delay = 26, shown = null, lit = null;
+    (function step(){
+      if(lit) lit.classList.remove("flicker");
+      const elapsed = performance.now() - start;
+      if(elapsed >= DURATION){ finish(); return; }
+      let n = rem[0];
+      if(rem.length > 1) do{ n = rem[rndInt(rem.length)]; }while(n === shown);
+      shown = n; cur.textContent = n; lit = cells[n]; lit.classList.add("flicker");
+      tick(elapsed / DURATION);
+      delay *= 1.11;
+      setTimeout(step, Math.min(delay, DURATION - elapsed));
+    })();
+    function finish(){
+      cur.classList.remove("rolling");
+      state.drawn.push(final); rolling = false;
+      saveHost(); renderHost(); revealEffects(final);
+      fanfare(); sayNumber(final, VOICE.delayAfterDraw);
+      setTimeout(nextClaim, 2500);
+    }
+  }
+  function undo(){ if(rolling || anyModal() || !state.drawn.length) return; state.drawn.pop(); stopVoice(); saveHost(); renderHost(); }
+
+  /* --- Sincronizzazione lato tabellone --- */
+  let hostSync = null, pubTimer = null, beatTimer = null, hostConn = "wait", hostUp = 0, hostTot = 0;
+  const seenClaims = new Set();
+  let claims = [];
+  function snapshot(){
+    const s = { t:"s", g:state.g, ts:Date.now(), d:state.drawn, p:state.prizes,
+      w: state.wins.slice(-12).map(w => ({ p:w.prize, n:w.name || "", c:w.card || 0 })), a: given.map(x => x.n) };
+    while(JSON.stringify(s).length > 3800 && s.w.length) s.w.shift();   // messaggi piccoli
+    return s;
+  }
+  // Pubblica lo stato (conservato dal broker per chi si collega dopo)
+  function pushState(now){
+    if(role !== "host" || !hostSync) return;
+    clearTimeout(pubTimer);
+    pubTimer = setTimeout(() => hostSync.send("h", snapshot(), true), now ? 0 : 150);
+  }
+  const CONN_TXT = { on:"Connesso", wait:"In connessione…", off:"Disconnesso" };
+  function renderHostConn(){
+    const st = hostConn;
+    $("#hostDot").className = "dot " + st;
+    $("#hostConnTxt").textContent = CONN_TXT[st];
+    const msg = st === "on" ? "🟢 Connesso: i telefoni ricevono i numeri in diretta" + (hostTot > 1 ? " (" + hostUp + " server su " + hostTot + " attivi)." : ".")
+      : st === "wait" ? "🟠 In connessione…"
+      : "🔴 Disconnesso: controlla internet. Mi ricollego da solo; intanto si gioca lo stesso.";
+    $("#salaBtn").title = msg.replace(/^\S+\s/, "");
+    $("#salaState").textContent = msg;
+  }
+  function startHostSync(){
+    stopHostSync();
+    hostSync = joinSala(state.sala, ["p"], onPhoneMsg,
+      (st, up, tot) => { hostConn = st; hostUp = up; hostTot = tot; renderHostConn(); },
+      () => pushState(true));                                     // appena collegato: pubblica subito
+    beatTimer = setInterval(() => pushState(true), SYNC.heartbeat);
+  }
+  function stopHostSync(){ clearInterval(beatTimer); clearTimeout(pubTimer); if(hostSync){ hostSync.stop(); hostSync = null; } }
+  let lastAsk = 0;
+  function onPhoneMsg(kind, c){
+    if(kind !== "p" || !c) return;
+    if(c.t === "q"){                                              // un telefono chiede lo stato
+      if(Date.now() - lastAsk > 1000){ lastAsk = Date.now(); pushState(true); }
+      return;
+    }
+    if(c.t !== "c" || c.g !== state.g || !PRIZES.includes(c.p) || !validCardNum(c.c)) return;
+    const key = c.c + "|" + c.p;
+    if(seenClaims.has(c.id) || seenClaims.has(key) || state.prizes.includes(c.p)) return;
+    seenClaims.add(c.id); seenClaims.add(key);
+    claims.push({ p:c.p, c:c.c, n:String(c.n || "").slice(0,30) });
+    chime(false); renderWins(); nextClaim();
+  }
+  function nextClaim(){
+    if(role !== "host" || rolling || anyModal() || !claims.length) return;
+    if($("#celebrate").classList.contains("show")) return void setTimeout(nextClaim, 1500);
+    const c = claims.shift(); renderWins();
+    openVerify({ prize:c.p, card:c.c, name:c.n, fromPhone:true });
+  }
+
+  /* --- Nuova partita: conferma solo con un clic vero --- */
+  const resetModal = $("#resetModal"), listModal = $("#listModal"), salaModal = $("#salaModal"), giveModal = $("#giveModal"), verifyModal = $("#verifyModal");
+  let resetOpenedAt = 0;
+  function openReset(){ if(rolling) return; openModal(resetModal); resetOpenedAt = performance.now(); $("#cancelReset").focus(); }
+  $("#resetBtn").addEventListener("click", openReset);
+  $("#cancelReset").addEventListener("click", () => closeModal(resetModal));
+  $("#confirmReset").addEventListener("click", e => {
+    if(e.detail === 0 || performance.now() - resetOpenedAt < 500) return;
+    state.drawn = []; state.prizes = []; state.wins = []; state.g = rndId(); claims = []; seenClaims.clear();
+    stopVoice(); saveHost(); closeModal(resetModal); renderHost();
+  });
+
+  /* --- Lista numeri --- */
+  function openList(){ renderList(); openModal(listModal); }
+  $("#allBtn").addEventListener("click", openList);
+  document.querySelectorAll("#listSort button").forEach(b => b.addEventListener("click", () => { listSort = b.dataset.sort; renderList(); }));
+
+  /* --- Collega i telefoni --- */
+  const pageUrl = () => location.href.split("#")[0];
+  function renderSala(){
+    $("#salaBig").textContent = state.sala; $("#salaInline").textContent = state.sala;
+    $("#salaUrl").textContent = pageUrl().replace(/^https?:\/\//, "").replace(/index\.html$/, "");
+    renderHostConn();
+  }
+  $("#salaBtn").addEventListener("click", () => { renderSala(); openModal(salaModal); });
+  $("#newSala").addEventListener("click", () => {
+    if(!confirm("Cambiare il codice sala? I telefoni già collegati dovranno inserire il nuovo codice.")) return;
+    let s; do{ s = String(1000 + rndInt(9000)); }while(s === state.sala);
+    state.sala = s; saveHost(); startHostSync(); renderSala(); renderHost();
+  });
+
+  /* --- Dai una cartella --- */
+  const nextGiven = () => given.reduce((m,x) => Math.max(m, x.n), 0) + 1;
+  function renderGive(){
+    const n = nextGiven();
+    $("#giveGo").textContent = "➕ Dai la cartella n. " + n;
+    $("#giveGo").disabled = n >= FREE_MIN;
+    $("#giveList").innerHTML = given.length ? given.slice().reverse().map(x =>
+      '<div class="give-row"><b>Cartella ' + x.n + '</b><span>' + esc(x.name || "—") + '</span><button class="icon-btn pcard-del" data-del="' + x.n + '" title="Togli questa cartella">✕</button></div>').join("")
+      : '<div class="give-row" style="opacity:.6">Nessuna cartella in più data finora.</div>';
+  }
+  $("#giveBtn").addEventListener("click", () => { $("#giveDone").hidden = true; $("#giveName").value = ""; renderGive(); openModal(giveModal, $("#giveName")); });
+  $("#giveGo").addEventListener("click", () => {
+    const n = nextGiven(), name = $("#giveName").value.replace(/\s+/g," ").trim();
+    given.push({ n, name }); saveGiven();
+    $("#giveDoneN").textContent = "Cartella " + n;
+    $("#giveDoneT").innerHTML = (name ? esc(name) + " deve" : "Il giocatore deve") + " toccare <b>“Ho un'altra cartella”</b> e scrivere <b>" + n + "</b>.";
+    $("#giveDone").hidden = false; $("#giveName").value = ""; renderGive(); chime(true);
+  });
+  $("#giveName").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); $("#giveGo").click(); } });
+  $("#giveList").addEventListener("click", e => {
+    const b = e.target.closest("[data-del]"); if(!b) return;
+    const n = +b.dataset.del;
+    if(confirm("Togliere la cartella " + n + "? Non potrà più vincere.")){ given = given.filter(x => x.n !== n); saveGiven(); renderGive(); }
+  });
+  $("#clearCards").addEventListener("click", () => {
+    if(given.length && confirm("Cancellare tutte le " + given.length + " cartelle date? Non potranno più vincere.")){ given = []; saveGiven(); renderGive(); $("#giveDone").hidden = true; }
+  });
+  $("#printCards").addEventListener("click", () => {
+    if(!given.length) return alert("Dai prima almeno una cartella.");
+    const w = window.open("", "_blank");
+    if(!w) return alert("Il browser ha bloccato la finestra di stampa: consenti i popup per questa pagina.");
+    const link = pageUrl().replace(/^https?:\/\//, "").replace(/index\.html$/, "");
+    w.document.write('<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Biglietti cartelle</title><style>' +
+      'body{font-family:Georgia,serif;margin:1cm}.g{display:grid;grid-template-columns:1fr 1fr;gap:.5cm}' +
+      '.t{border:2px dashed #a8781f;border-radius:10px;padding:.5cm;text-align:center;break-inside:avoid}' +
+      '.t h3{margin:0;font-style:italic;color:#6b111b}.c{font:900 44px/1.2 Arial,sans-serif;margin:.2cm 0}' +
+      '.s{font:13px Arial,sans-serif;color:#444}</style></head><body><div class="g">' +
+      given.map(x => '<div class="t"><h3>❄ Tombolata di Natale ❄</h3><div class="s">' + (x.name ? esc(x.name) : "&nbsp;") +
+        '</div><div class="c">Cartella ' + x.n + '</div><div class="s">Sala ' + state.sala + ' · ' + esc(link) + '<br>Tocca “Ho un\'altra cartella” e scrivi ' + x.n + '</div></div>').join("") +
+      '</div><script>window.onload=function(){window.print()}<\/script></body></html>');
+    w.document.close();
+  });
+
+  /* --- Controlla vincita --- */
+  let vPrize = "Ambo", vPending = null, vFromPhone = false;
+  PRIZES.forEach(p => {
+    const b = document.createElement("button"); b.textContent = p; b.dataset.p = p;
+    b.addEventListener("click", () => { vPrize = p; doVerify(); });
+    $("#vPrize").appendChild(b);
+  });
+  function openVerify(o){
+    o = o || {};
+    vPrize = o.prize || nextPrize() || "Tombola";
+    $("#vCard").value = o.card || "";
+    $("#vName").value = o.name || "";
+    vFromPhone = !!o.fromPhone;
+    doVerify();
+    openModal(verifyModal, o.card ? null : $("#vCard"));
+  }
+  function doVerify(){
+    document.querySelectorAll("#vPrize button").forEach(b => {
+      b.classList.toggle("active", b.dataset.p === vPrize);
+      b.classList.toggle("taken", state.prizes.includes(b.dataset.p));
+    });
+    const res = $("#vResult"), n = parseInt($("#vCard").value, 10);
+    vPending = null; $("#vConfirm").disabled = true;
+    $("#verifyTitle").textContent = vFromPhone ? "📣 Richiesta dal telefono" : "Controlla una vincita";
+    if(!$("#vCard").value){ res.innerHTML = '<div class="v-sub">Scrivi il numero della cartella: il controllo è automatico.</div>'; return; }
+    if(!validCardNum(n)){ res.innerHTML = '<div class="v-msg ko">Numero di cartella non valido</div>'; return; }
+    const giv = given.find(x => x.n === n), free = isFreeNum(n);
+    if(giv && giv.name && !$("#vName").value) $("#vName").value = giv.name;
+    const card = makeCard(n), ev = evalCard(card, new Set(state.drawn)), lvl = levelOf(ev);
+    const ok = !!lvl && RANK[lvl] >= RANK[vPrize], allowed = free || !!giv;
+    const art = RANK[vPrize] >= 3 ? "la " : "l'";
+    const need = vPrize === "Tombola" ? "tutti i 15 numeri" : (RANK[vPrize] + 1) + " numeri sulla stessa riga";
+    let html = '<div class="v-msg ' + (ok && allowed ? "ok" : "ko") + '">' + (ok
+      ? "✓ La cartella " + n + (vPrize === "Tombola" ? " ha fatto TOMBOLA!" : " ha " + art + vPrize.toUpperCase() + "!")
+      : "✗ La cartella " + n + (vPrize === "Tombola" ? " non ha fatto tombola" : " non ha " + art + vPrize.toLowerCase())) + '</div>';
+    html += '<div class="v-sub' + (allowed ? "" : " warn") + '">' + (free ? "Cartella gratuita"
+      : giv ? "Cartella data a: " + esc(giv.name || "(nessun nome)")
+      : "⚠ La cartella " + n + " non è mai stata data: non può vincere.") +
+      (ok ? "" : " · Servono " + need + " (ora " + (vPrize === "Tombola" ? ev.total + " su 15" : ev.best + " sulla riga migliore") + ")") + '</div>';
+    if(state.prizes.includes(vPrize)) html += '<div class="v-sub warn">Attenzione: ' + vPrize.toLowerCase() + ' è già stato vinto.</div>';
+    res.innerHTML = html;
+    res.appendChild(cardGrid(card, { on:new Set(state.drawn), winRow: ok && vPrize !== "Tombola" ? ev.row : -1 }));
+    if(ok && allowed){ vPending = { prize:vPrize, card:n }; $("#vConfirm").disabled = false; }
+  }
+  $("#vCard").addEventListener("input", () => { if(!vFromPhone) $("#vName").value = ""; doVerify(); });
+  function addWin(w){
+    PRIZES.slice(0, RANK[w.prize]).forEach(p => { if(!state.prizes.includes(p)) state.prizes.push(p); });
+    state.wins.push({ prize:w.prize, name:w.name, card:w.card, at:state.drawn.length, time:nowHM() });
+    claims = claims.filter(c => !state.prizes.includes(c.p));
+    saveHost(); renderHost();
+    verifyModal.classList.remove("open");
+    celebrate(w.prize, { name:w.name, card: w.card ? "Cartella " + w.card : "" });
+    setTimeout(nextClaim, w.prize === "Tombola" ? 6500 : 4000);
+  }
+  $("#vConfirm").addEventListener("click", () => { if(vPending) addWin({ prize:vPending.prize, card:vPending.card, name:$("#vName").value.trim() }); });
+  $("#vSkip").addEventListener("click", () => addWin({ prize:vPrize, name:$("#vName").value.trim(), card:0 }));
+  $("#verifyBtn").addEventListener("click", () => openVerify());
+
+  /* --- Altri pulsanti host --- */
+  $("#drawBtn").addEventListener("click", draw);
+  $("#undoBtn").addEventListener("click", undo);
+  $("#audioBtn").addEventListener("click", () => { state.muted = !state.muted; saveHost(); renderHost(); if(!state.muted) chime(true); });
+  $("#voiceBtn").addEventListener("click", () => { state.voice = !state.voice; saveHost(); renderHost(); if(state.voice) say("__test", "Voce attiva", 0); else stopVoice(); });
+  function toggleFullscreen(){
+    const d = document, el = d.documentElement;
+    if(!(d.fullscreenElement || d.webkitFullscreenElement)) (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el);
+    else (d.exitFullscreen || d.webkitExitFullscreen || function(){}).call(d);
+  }
+  $("#fsBtn").addEventListener("click", toggleFullscreen);
+  const updateFs = () => { $("#fsBtn").textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? "✕" : "⛶"; };
+  document.addEventListener("fullscreenchange", updateFs);
+  document.addEventListener("webkitfullscreenchange", updateFs);
+
+  /* =========================================================
+     CARTELLE (GIOCATORE)
+     ========================================================= */
+  const nameModal = $("#nameModal"), addModal = $("#addModal");
+  let playerSync = null, playerConn = "off", lastJust = null, liveAt = 0, gotLive = false;
+  // Gioco sincronizzato: conosciamo lo stato del tabellone di questa sala
+  const syncOn = () => !!(pstate.sala && live);
+  const autoOn = () => syncOn() && pstate.auto;
+  const drawnSet = () => new Set(live ? live.d : []);
+  // Numeri segnati validi: con la sincronizzazione sono SEMPRE solo numeri già estratti
+  function markedSet(){
+    if(!syncOn()) return new Set(pstate.marked);
+    const d = drawnSet();
+    return pstate.auto ? d : new Set(pstate.marked.filter(n => d.has(n)));
+  }
+  function playerCards(){
+    return [{ n:pstate.free, title:"Cartella " + pstate.free, tag:"gratuita" }]
+      .concat(pstate.extras.map(n => ({ n, title:"Cartella " + n, tag:"" })));
+  }
+  // Stato del collegamento: "on" | "wait" | "off"
+  function playerConnState(){
+    if(playerConn === "off") return "off";
+    return playerConn === "on" && Date.now() - liveAt < SYNC.staleAfter ? "on" : "wait";
+  }
+  function renderPlayerConn(){
+    if(role !== "player" || !pstate.sala) return;
+    const st = playerConnState();
+    $("#pDot").className = "dot " + st;
+    $("#pStatus").innerHTML = "<b>" + CONN_TXT[st] + "</b> · Sala " + pstate.sala +
+      (st === "wait" && playerConn === "on" ? " · in attesa del tabellone" : st === "off" ? " · riprovo da solo" : "") +
+      ' <button class="link" id="pChangeSala">cambia</button>';
+  }
+  let toastTimer = null;
+  function toast(msg){
+    let t = $("#toast");
+    if(!t){ t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role","status"); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+  function renderPlayer(){
+    if(role !== "player") return;
+    $("#pName").textContent = pstate.name || "—";
+    $("#pSoundBtn").textContent = pstate.sound ? "🔊" : "🔇";
+    const hasSala = !!pstate.sala;
+    $("#pLive").hidden = !hasSala;
+    $("#pOff").hidden = hasSala;
+    if(hasSala){
+      const d = live ? live.d : [], last = d[d.length-1];
+      const cur = $("#pCurrent");
+      cur.textContent = last != null ? last : "–"; cur.classList.toggle("empty", last == null);
+      $("#pPhrase").textContent = last != null ? SMORFIA[last] : (live ? "Ancora nessun numero estratto" : "In attesa del tabellone…");
+      const next = live ? PRIZES.find(p => !live.p.includes(p)) : null;
+      $("#pMeta").innerHTML = live ? "Estratti <b>" + d.length + "</b> su 90" + (next ? " · Si va per <b>" + next + "</b>" : " · Partita finita 🎄") : "";
+      $("#pPrev").innerHTML = d.slice(-6,-1).reverse().map(n => "<span>" + n + "</span>").join("");
+      renderPlayerConn();
+    }
+    $("#pAutoWrap").hidden = !syncOn();
+    $("#pAuto").checked = pstate.auto;
+    $("#pMark").hidden = autoOn();
+    const marked = markedSet(), out = syncOn() ? drawnSet() : new Set();
+    const box = $("#pCards"); box.innerHTML = "";
+    playerCards().forEach(pc => {
+      const ev = evalCard(makeCard(pc.n), marked), lvl = levelOf(ev);
+      const wrap = document.createElement("div"); wrap.className = "pcard frame";
+      wrap.innerHTML = '<div class="pcard-head"><b>' + pc.title + '</b>' + (pc.tag ? '<span class="tag">' + pc.tag + '</span>' : '') +
+        '<span class="pcard-status' + (lvl ? " hot" : "") + '">' + (lvl ? "🏅 " + lvl + "!" : "Riga migliore: " + ev.best + " su 5") + '</span>' +
+        (pc.tag ? '' : '<button class="icon-btn pcard-del" title="Togli questa cartella">✕</button>') + '</div>';
+      wrap.appendChild(cardGrid(makeCard(pc.n), { on:marked, out: autoOn() ? null : out, just:lastJust, onTap:(n, el) => toggleMark(n, false, el) }));
+      const del = wrap.querySelector(".pcard-del");
+      if(del) del.addEventListener("click", () => {
+        if(confirm("Togliere la cartella " + pc.n + " da questo telefono?")){
+          pstate.extras = pstate.extras.filter(x => x !== pc.n); delete pstate.announced[pc.n]; savePlayer(); renderPlayer();
+        }
+      });
+      box.appendChild(wrap);
+    });
+    lastJust = null;
+    const w = $("#pWins");
+    const ws = live && live.w ? live.w.slice().reverse() : [];
+    w.innerHTML = ws.length
+      ? ws.map(x => '<span class="win-item"><b>' + esc(x.p) + '</b>' + esc(x.n || "—") + (x.c ? '<small>cartella ' + x.c + '</small>' : '') + '</span>').join("")
+      : '<span class="win-empty">' + (hasSala ? "Ancora nessuna vincita." : "Collegati al tabellone per vedere chi vince.") + '</span>';
+  }
+  $("#pLive").addEventListener("click", e => { if(e.target.id === "pChangeSala") openNameModal(); });
+  function toggleMark(n, forceOn, el){
+    if(syncOn() && !live.d.includes(n)){                         // non ancora estratto: non si segna
+      toast("Il " + n + " non è ancora uscito");
+      if(el){ el.classList.remove("nope"); void el.offsetWidth; el.classList.add("nope"); }
+      return;
+    }
+    if(autoOn()) return;                                          // già segnato da solo
+    const i = pstate.marked.indexOf(n);
+    if(i >= 0 && !forceOn) pstate.marked.splice(i,1);
+    else if(i < 0){ pstate.marked.push(n); lastJust = n; }
+    checkPlayerPrizes(true);
+    savePlayer(); renderPlayer();
+  }
+  // Premio appena completato: festeggia e avvisa il tabellone (una volta per cartella e livello)
+  function checkPlayerPrizes(effects){
+    const marked = markedSet(), taken = live ? live.p : [];
+    let best = null;
+    playerCards().forEach(pc => {
+      const lvl = levelOf(evalCard(makeCard(pc.n), marked)), r = lvl ? RANK[lvl] : 0;
+      const prev = pstate.announced[pc.n] || 0;
+      if(r < prev) pstate.announced[pc.n] = r;
+      else if(r > prev){
+        pstate.announced[pc.n] = r;
+        if(!taken.includes(lvl) && (!best || r > RANK[best.prize])) best = { prize:lvl, n:pc.n };
+      }
+    });
+    savePlayer();
+    if(!best || !effects) return;
+    const sent = !!(syncOn() && playerSync && playerConn === "on");
+    if(sent) playerSync.send("p", { t:"c", id:rndId(), g:live.g, n:pstate.name, c:best.n, p:best.prize }, false);
+    celebrate(best.prize, { name:pstate.name, card:"Cartella " + best.n,
+      note: sent ? "Il tabellone è stato avvisato · alza la mano!" : "Alza la mano e di': cartella " + best.n }, { ms:6000 });
+    if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  }
+  function markFromInput(){
+    const inp = $("#pNumIn"), n = parseInt(inp.value, 10);
+    if(!(n >= 1 && n <= 90)){ inp.focus(); inp.select(); return; }
+    audio(); toggleMark(n, true); inp.value = ""; inp.focus();
+  }
+  $("#pNumBtn").addEventListener("click", markFromInput);
+  $("#pNumIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); markFromInput(); } });
+  $("#pAuto").addEventListener("change", () => {
+    pstate.auto = $("#pAuto").checked;
+    if(!pstate.auto && live) pstate.marked = live.d.slice();     // si parte dai numeri già usciti
+    savePlayer(); renderPlayer();
+  });
+
+  /* --- Sincronizzazione lato telefono --- */
+  const MAX_AGE = 12 * 3600 * 1000;                              // stati più vecchi = un'altra serata
+  function startPlayerSync(){
+    stopPlayerSync();
+    if(!pstate.sala){ playerConn = "off"; return; }
+    // si riparte subito dall'ultimo stato noto (ricarica, schermo spento…), poi arriva quello vero
+    const L = pstate.live;
+    if(L && L.sala === pstate.sala && L.s && Date.now() - L.s.ts < MAX_AGE) live = L.s;
+    playerConn = "wait"; gotLive = false; liveAt = 0;
+    playerSync = joinSala(pstate.sala, ["h"], (kind, s) => {
+      if(kind !== "h" || !s || s.t !== "s" || !Array.isArray(s.d) || Date.now() - s.ts > MAX_AGE) return;
+      liveAt = Date.now();
+      if(live && s.ts <= live.ts){ gotLive = true; renderPlayerConn(); return; }   // doppione (arriva da più server)
+      applyLive(s, gotLive);                                      // il primo stato dopo l'apertura è "silenzioso"
+      gotLive = true;
+    }, st => { playerConn = st; renderPlayerConn(); },
+    askState);                                                    // collegato: chiedo subito lo stato al tabellone
+  }
+  function askState(){ if(playerSync) playerSync.send("p", { t:"q" }, false); }
+  function stopPlayerSync(){ if(playerSync){ playerSync.stop(); playerSync = null; } live = null; }
+  // Cartelle extra ritirate dall'organizzatore: spariscono dal telefono
+  function pruneExtras(){
+    if(!live || !Array.isArray(live.a)) return;
+    const gone = pstate.extras.filter(n => !live.a.includes(n));
+    if(!gone.length) return;
+    pstate.extras = pstate.extras.filter(n => live.a.includes(n));
+    gone.forEach(n => delete pstate.announced[n]);
+    toast(gone.length === 1 ? "La cartella " + gone[0] + " è stata ritirata dall'organizzatore" : "Alcune cartelle sono state ritirate dall'organizzatore");
+  }
+  // Nuova partita sul tabellone: si tolgono i segni
+  function syncGame(){
+    if(!live || pstate.g === live.g) return;
+    if(pstate.g){ pstate.marked = []; pstate.announced = {}; }
+    pstate.g = live.g; savePlayer();
+  }
+  function applyLive(s, fresh){
+    const prev = live;
+    live = { g:s.g, ts:s.ts, d:s.d.filter(n => Number.isInteger(n) && n>=1 && n<=90), p:(s.p || []).filter(p => PRIZES.includes(p)),
+      w:Array.isArray(s.w) ? s.w : [], a:Array.isArray(s.a) ? s.a.filter(Number.isInteger) : null };
+    pstate.live = { sala:pstate.sala, s:live };
+    syncGame(); pruneExtras();
+    if(!fresh || !prev){ checkPlayerPrizes(true); savePlayer(); renderPlayer(); return; }   // primo stato: niente festeggiamenti di vincite passate
+    const newNum = prev && live.d.length > prev.d.length ? live.d[live.d.length-1] : null;
+    if(newNum != null){
+      lastJust = newNum;
+      if(navigator.vibrate) navigator.vibrate(60);
+    }
+    if(prev && live.w.length > prev.w.length){                 // vincita confermata dal tabellone
+      const w = live.w[live.w.length-1];
+      const mine = playerCards().some(pc => pc.n === w.c);
+      checkPlayerPrizes(false);
+      celebrate(w.p, { name:w.n, card: w.c ? "Cartella " + w.c : "" }, { quiet: !mine });
+    } else checkPlayerPrizes(true);
+    renderPlayer();
+    if(newNum != null){ const cur = $("#pCurrent"); cur.classList.remove("reveal"); void cur.offsetWidth; cur.classList.add("reveal"); }
+  }
+
+  /* --- Nome e sala --- */
+  function openNameModal(){
+    $("#nameIn").value = pstate.name; $("#salaIn").value = pstate.sala; $("#nameErr").textContent = "";
+    $("#nameCancel").hidden = !pstate.name;
+    $("#nameTitle").textContent = pstate.name ? "Nome e sala" : "Benvenuto!";
+    openModal(nameModal, pstate.name ? null : $("#nameIn"));
+  }
+  function saveName(){
+    const v = $("#nameIn").value.replace(/\s+/g, " ").trim(), s = $("#salaIn").value.trim();
+    if(v.length < 2){ $("#nameErr").textContent = "Scrivi il tuo nome."; $("#nameIn").focus(); return; }
+    if(s && !isSala(s)){ $("#nameErr").textContent = "Il codice sala ha 4 cifre: lo vedi sul tabellone."; $("#salaIn").focus(); return; }
+    const salaChanged = s !== pstate.sala;
+    pstate.name = v; pstate.sala = s; savePlayer();
+    closeModal(nameModal);
+    history.replaceState(null, "", "#giocatore" + (s ? "-" + s : ""));
+    if(salaChanged) startPlayerSync();
+    audio(); renderPlayer();
+  }
+  $("#pNameBtn").addEventListener("click", openNameModal);
+  $("#pJoinBtn").addEventListener("click", () => { openNameModal(); setTimeout(() => $("#salaIn").focus(), 60); });
+  $("#nameSave").addEventListener("click", saveName);
+  [$("#nameIn"), $("#salaIn")].forEach(i => i.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); saveName(); } }));
+
+  /* --- Cartella in più --- */
+  function addCard(){
+    const n = parseInt($("#addIn").value, 10), err = $("#addErr");
+    if(!(n >= 1 && n < FREE_MIN)){ err.textContent = "Scrivi il numero scritto sul biglietto (da 1 a 999)."; return; }
+    if(pstate.extras.includes(n)){ err.textContent = "Hai già la cartella " + n + "."; return; }
+    // Solo cartelle davvero assegnate dall'organizzatore (elenco ricevuto dal tabellone)
+    if(!syncOn() || !Array.isArray(live.a)){ err.textContent = "Prima collegati al tabellone: scrivi il codice sala toccando il tuo nome in alto."; return; }
+    if(!live.a.includes(n)){ err.textContent = "Questa cartella non è stata ancora assegnata dall'organizzatore."; return; }
+    pstate.extras.push(n); savePlayer(); closeModal(addModal); checkPlayerPrizes(true); renderPlayer();
+  }
+  $("#pAddBtn").addEventListener("click", () => { $("#addIn").value = ""; $("#addErr").textContent = ""; openModal(addModal, $("#addIn")); });
+  $("#addSave").addEventListener("click", addCard);
+  $("#addIn").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); addCard(); } });
+  $("#pClearBtn").addEventListener("click", () => {
+    if(confirm("Togliere tutti i segni dalle cartelle?")){ pstate.marked = []; pstate.announced = {}; stopVoice(); savePlayer(); renderPlayer(); }
+  });
+  $("#pSoundBtn").addEventListener("click", () => { pstate.sound = !pstate.sound; savePlayer(); renderPlayer(); if(pstate.sound) chime(true); else stopVoice(); });
+
+  /* =========================================================
+     TASTIERA
+     ========================================================= */
+  const isSpace = e => e.code === "Space" || e.key === " ";
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("button");
+    if(b && !b.closest(".modal")) b.blur();
+  });
+  document.addEventListener("keydown", e => {
+    if(!role) return;
+    const open = anyModal();
+    if(open === resetModal){
+      e.preventDefault();
+      if(e.key === "Escape") closeModal(resetModal);
+      else if(e.key === "Tab"){ const a = $("#cancelReset"), b = $("#confirmReset"); (document.activeElement === a ? b : a).focus(); }
+      return;
+    }
+    if(open){
+      if(e.key === "Escape"){ e.preventDefault(); closeModal(open); }
+      else if(open === listModal && e.key.toLowerCase() === "t"){ e.preventDefault(); closeModal(open); }
+      return;
+    }
+    if(role !== "host" || e.target.matches("input,textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(isSpace(e)){ e.preventDefault(); if(!e.repeat) draw(); }
+    else if(e.key.toLowerCase() === "f") toggleFullscreen();
+    else if(e.key.toLowerCase() === "t") openList();
+  });
+  document.addEventListener("keyup", e => {
+    const open = anyModal();
+    if((role === "host" && !open && isSpace(e) && !e.target.matches("input")) || (open === resetModal && (isSpace(e) || e.key === "Enter"))) e.preventDefault();
+  });
+
+  /* =========================================================
+     AVVIO
+     ========================================================= */
+  function buildSnow(){
+    const chars = ["❄","❅","❆","•"];
+    for(let i=0;i<36;i++){
+      const f = document.createElement("span");
+      f.className = "flake"; f.textContent = chars[i % chars.length];
+      f.style.setProperty("--x", (Math.random()*100).toFixed(1)+"vw");
+      f.style.setProperty("--s", (.5 + Math.random()*.9).toFixed(2)+"rem");
+      f.style.setProperty("--o", (.08 + Math.random()*.25).toFixed(2));
+      f.style.setProperty("--d", (14 + Math.random()*16).toFixed(1)+"s");
+      f.style.setProperty("--delay", (-Math.random()*30).toFixed(1)+"s");
+      f.style.setProperty("--drift", ((Math.random()-.5)*10).toFixed(1)+"vw");
+      $("#snow").appendChild(f);
+    }
+  }
+  if(hasTTS){ pickTTSVoice(); speechSynthesis.addEventListener("voiceschanged", pickTTSVoice); }
+  window.addEventListener("resize", resizeFx);
+  // Telefono riacceso / scheda di nuovo in primo piano: ricollega subito e chiedi lo stato
+  function wakeSync(){
+    if(document.visibilityState !== "visible") return;
+    if(hostSync){ hostSync.wake(); pushState(true); }
+    if(playerSync){ playerSync.wake(); askState(); }
+  }
+  document.addEventListener("visibilitychange", wakeSync);
+  window.addEventListener("pageshow", wakeSync);
+  window.addEventListener("online", wakeSync);
+  setInterval(renderPlayerConn, 5000);                          // "Connesso" diventa "in attesa" se il tabellone tace
+  loadAll();
+  writeJSON(KEY_PLAYER, pstate);            // fissa il numero della cartella gratuita
+  writeJSON(KEY_HOST, state);               // e il codice sala
+  buildSnow();
+  resizeFx();
+  // Indirizzi: #tabellone · #giocatore · #giocatore-1234 (entra subito nella sala 1234)
+  function route(){
+    const h = location.hash.toLowerCase(), mSala = h.match(/^#(?:giocatore|cartelle|sala)-?(\d{4})$/);
+    if(h === "#host" || h === "#tabellone"){ if(role !== "host") setRole("host"); }
+    else if(mSala || h === "#giocatore" || h === "#cartelle"){
+      if(mSala && mSala[1] !== pstate.sala){ pstate.sala = mSala[1]; savePlayer(); if(role === "player") startPlayerSync(); }
+      if(role !== "player") setRole("player"); else renderPlayer();
+    }
+    else if(role) showMenu();
+    else showMenu();
+  }
+  window.addEventListener("hashchange", route);
+  route();
+
+  window.__tombola = { makeCard, evalCard, levelOf, state:() => state, pstate:() => pstate, live:() => live };
+})();
+</script>
+</body>
+</html>
